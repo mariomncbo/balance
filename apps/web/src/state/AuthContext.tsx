@@ -1,5 +1,6 @@
 import type { Session } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { clearChat } from "../lib/chatStore";
 import { fixturesOn } from "../lib/fixtures";
 import { supabase } from "../lib/supabase";
 
@@ -34,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [demo]);
 
   const signOut = useCallback(async () => {
+    clearChat();
     await supabase.auth.signOut();
   }, []);
   const setSessionTokens = useCallback(async (t: { access_token: string; refresh_token: string }) => {

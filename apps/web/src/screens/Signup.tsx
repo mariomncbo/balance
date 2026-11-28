@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
+import { BackButton } from "../components/Header";
 import { Field } from "../components/Field";
 import { LogoSymbol } from "../components/Logo";
 import { authFn } from "../lib/api";
+import { confirmUrl } from "../lib/authLinks";
 import { setPendingEmail } from "../lib/pending";
 import { supabase } from "../lib/supabase";
 import { validateSignup } from "../lib/validation";
@@ -29,10 +31,10 @@ export default function Signup() {
       const check = await authFn<{ available: boolean }>("username.check", { username: f.username });
       if (!check.available) return setErrors({ username: "Ese nombre de usuario ya está cogido" });
       const email = f.email.trim().toLowerCase();
-      const { error } = await supabase.auth.signUp({
+      const { data: signed, error } = await supabase.auth.signUp({
         email,
         password: f.password,
-        options: { data: { name: f.name.trim(), username: f.username } },
+        options: { data: { name: f.name.trim(), username: f.username }, emailRedirectTo: confirmUrl() },
       });
       if (error) {
         const exists = /already|registered/i.test(error.message);
@@ -42,6 +44,9 @@ export default function Signup() {
             : { form: "No se ha podido crear la cuenta. Revisa los datos y vuelve a intentarlo." },
         );
       }
+      // Con confirmación de correo activa, un correo ya registrado no da error: llega sin identidades.
+      if (signed.user?.identities?.length === 0)
+        return setErrors({ email: "Ya hay una cuenta con este correo. ¿Quieres iniciar sesión?" });
       setPendingEmail(email);
       navigate("/verificar", { state: { email } });
     } catch (err) {
@@ -53,6 +58,9 @@ export default function Signup() {
 
   return (
     <main className="b-screen" style={{ gap: 20 }}>
+      <div>
+        <BackButton />
+      </div>
       <div className="ob-top" style={{ gap: 12 }}>
         <span
           style={{
@@ -125,6 +133,7 @@ export default function Signup() {
           {busy ? "Creando…" : "Crear cuenta"}
         </button>
       </form>
+      <div className="b-spacer" />
       <div className="b-actions">
         <Link to="/entrar" className="b-btn b-btn--link">
           ¿Ya tienes cuenta? Iniciar sesión

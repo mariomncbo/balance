@@ -17,7 +17,11 @@ export function TransactionRow({
   const income = t.amount > 0;
   const transfer = Boolean(t.transfer);
   const source = SOURCE_LABEL[t.source];
-  const sub = [transfer ? "Transferencia" : CATEGORY_LABEL[t.category], showDate ? dayLabel(t.date, today) : null, source || null]
+  const sub = [
+    transfer ? "Transferencia" : CATEGORY_LABEL[t.category],
+    showDate ? dayLabel(t.date, today) : null,
+    source || null,
+  ]
     .filter(Boolean)
     .join(" · ");
   return (

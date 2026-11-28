@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { AmountInput } from "../components/AmountInput";
+import { DeleteBlock } from "../components/DeleteBlock";
 import { Field } from "../components/Field";
 import { Sheet } from "../components/Sheet";
 import { api } from "../lib/api";
 import { ACCOUNT_TYPE_LABEL } from "../lib/categories";
-import { parseEuro } from "../lib/money";
+import { centsToInput, parseEuro } from "../lib/money";
 import type { AccountType, Balances } from "../lib/types";
 import { useApi } from "../lib/useApi";
 import { useData } from "../state/DataContext";
@@ -62,11 +63,10 @@ function AccountForm({
 }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [type, setType] = useState<AccountType>(initial?.type ?? "banco");
-  const [amount, setAmount] = useState(initial ? String(initial.balance / 100).replace(".", ",") : "");
+  const [amount, setAmount] = useState(initial ? centsToInput(initial.balance) : "");
   const [errors, setErrors] = useState<{ name?: string; amount?: string; form?: string }>({});
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   async function save() {
     const cents = amount.trim() === "" ? 0 : parseEuro(amount);
@@ -118,7 +118,7 @@ function AccountForm({
         </p>
       ) : (
         <>
-          <div className="b-tile" style={{ alignItems: "center", padding: "22px 16px" }}>
+          <div className="b-tile" style={{ alignItems: "center", padding: 22 }}>
             <AmountInput
               label="Saldo de la cuenta"
               value={amount}
@@ -127,7 +127,6 @@ function AccountForm({
                 setErrors((s) => ({ ...s, amount: undefined }));
               }}
               error={errors.amount}
-              autoFocus={!id}
             />
           </div>
           <Field
@@ -180,39 +179,15 @@ function AccountForm({
           >
             {busy ? "Guardando…" : "Guardar"}
           </button>
-          {id &&
-            (confirmDelete ? (
-              <div className="b-tile stack" role="alertdialog" aria-label="Confirmar borrado">
-                <p className="b-title">¿Borrar esta cuenta?</p>
-                <p className="b-sub">Se borrarán también todos sus movimientos. No se puede deshacer.</p>
-                <div className="b-grid" style={{ gap: 8 }}>
-                  <button
-                    type="button"
-                    className="b-btn b-btn--secondary b-btn--sm"
-                    onClick={() => setConfirmDelete(false)}
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    className="b-btn b-btn--destructive b-btn--sm"
-                    disabled={busy}
-                    onClick={() => void remove()}
-                  >
-                    Borrar cuenta
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="b-btn b-btn--link"
-                style={{ alignSelf: "center", color: "var(--expense)" }}
-                onClick={() => setConfirmDelete(true)}
-              >
-                Borrar cuenta
-              </button>
-            ))}
+          {id && (
+            <DeleteBlock
+              label="Borrar cuenta"
+              question="¿Borrar esta cuenta?"
+              detail="Se borrarán también todos sus movimientos. No se puede deshacer."
+              busy={busy}
+              onDelete={() => void remove()}
+            />
+          )}
         </>
       )}
     </Sheet>

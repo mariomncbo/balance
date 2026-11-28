@@ -3,12 +3,15 @@ import { useState } from "react";
 /** «Borrar…» en rojo; al pulsar pide confirmación dentro de la propia hoja. */
 export function DeleteBlock({
   label,
+  confirmLabel,
   question,
   detail,
   busy,
   onDelete,
 }: {
   label: string;
+  /** Texto del botón rojo al confirmar (por defecto, el mismo que el enlace). */
+  confirmLabel?: string;
   question: string;
   detail: string;
   busy: boolean;
@@ -46,7 +49,7 @@ export function DeleteBlock({
           disabled={busy}
           onClick={onDelete}
         >
-          {label}
+          {confirmLabel ?? label}
         </button>
       </div>
     </div>

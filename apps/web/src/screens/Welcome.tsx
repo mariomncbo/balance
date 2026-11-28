@@ -15,7 +15,12 @@ export default function Welcome() {
           </div>
         </div>
         <div className="b-tile b-tile--accent" style={{ gap: 4 }}>
-          <svg width="52" height="52" viewBox="0 0 52 52" style={{ transform: "rotate(-90deg)", overflow: "visible" }}>
+          <svg
+            width="52"
+            height="52"
+            viewBox="0 0 52 52"
+            style={{ transform: "rotate(-90deg)", overflow: "visible" }}
+          >
             <circle
               cx="26"
               cy="26"

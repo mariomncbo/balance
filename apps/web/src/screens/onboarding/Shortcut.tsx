@@ -23,7 +23,7 @@ export default function Shortcut() {
       <div className="b-grid" aria-hidden="true">
         <div className="b-tile" style={{ gap: 6 }}>
           <span className="b-avatar">
-            <Icon name="bank" />
+            <Icon name="bank" size={18} />
           </span>
           <span className="b-eyebrow" style={{ marginTop: 6 }}>
             Pagas con Wallet
@@ -32,8 +32,8 @@ export default function Shortcut() {
           <span className="b-money">−12,40&nbsp;€</span>
         </div>
         <div className="b-tile b-tile--accent" style={{ gap: 6 }}>
-          <span className="b-avatar" style={{ background: "var(--accent-hover)", color: "var(--on-accent)" }}>
-            <Icon name="bolt" />
+          <span className="b-avatar" style={{ background: "transparent", color: "var(--on-accent)" }}>
+            <Icon name="bolt" size={18} />
           </span>
           <span className="b-eyebrow" style={{ marginTop: 6 }}>
             Al instante
@@ -44,7 +44,7 @@ export default function Shortcut() {
       </div>
       <div className="b-tile" style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <span className="b-avatar b-avatar--accent">
-          <Icon name="settings" />
+          <Icon name="gear" size={18} />
         </span>
         <span className="subhead" style={{ color: "var(--text-secondary)" }}>
           Lo configuras cuando tengas tu cuenta, desde Ajustes. Se tarda 2 minutos.

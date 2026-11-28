@@ -81,7 +81,11 @@ export default function Home() {
             title="Añade tu primera cuenta"
             text="Tu banco, tu cuenta de ahorro o el efectivo. Aquí verás el saldo de todas juntas."
             action={
-              <button type="button" className="b-btn b-btn--primary" onClick={() => open({ kind: "account" })}>
+              <button
+                type="button"
+                className="b-btn b-btn--primary"
+                onClick={() => open({ kind: "account" })}
+              >
                 Añadir cuenta
               </button>
             }
@@ -106,7 +110,9 @@ export default function Home() {
                   <span className="b-eyebrow">Saldo total</span>
                   <div className="row-between">
                     <span className="b-big">{formatEuro(included.reduce((s, a) => s + a.balance, 0))}</span>
-                    <span className={`b-pill ${data.month.saved >= 0 ? "b-pill--income" : "b-pill--expense"}`}>
+                    <span
+                      className={`b-pill ${data.month.saved >= 0 ? "b-pill--income" : "b-pill--expense"}`}
+                    >
                       {formatEuro(data.month.saved, { signed: true })} este mes
                     </span>
                   </div>
@@ -123,7 +129,13 @@ export default function Home() {
                 <button
                   type="button"
                   className="footnote"
-                  style={{ color: "var(--accent-text)", fontWeight: 700, background: "none", border: 0, padding: 0 }}
+                  style={{
+                    color: "var(--accent-text)",
+                    fontWeight: 700,
+                    background: "none",
+                    border: 0,
+                    padding: 0,
+                  }}
                   onClick={() => open({ kind: "account" })}
                 >
                   Añadir cuenta
@@ -137,7 +149,10 @@ export default function Home() {
                 {data.balances.accounts.map((a, i) => (
                   <span
                     key={a.id}
-                    style={{ width: `${Math.max(a.share, 1)}%`, background: DOT_COLORS[i % DOT_COLORS.length] }}
+                    style={{
+                      width: `${Math.max(a.share, 1)}%`,
+                      background: DOT_COLORS[i % DOT_COLORS.length],
+                    }}
                   />
                 ))}
               </div>
@@ -170,15 +185,25 @@ export default function Home() {
                   <span className="b-eyebrow" style={{ alignSelf: "stretch" }}>
                     Meta más cerca
                   </span>
-                  <Ring percent={data.topGoal.progress} label={`${data.topGoal.name}: ${data.topGoal.progress} %`} />
+                  <Ring
+                    percent={data.topGoal.progress}
+                    label={`${data.topGoal.name}: ${data.topGoal.progress} %`}
+                  />
                   <span className="b-title">{data.topGoal.name}</span>
                   <span className="footnote" style={{ color: "var(--accent-text)", fontWeight: 700 }}>
                     {amountText(data.topGoal)}
                   </span>
                 </Link>
               ) : (
-                <Link to="/metas" className="b-tile b-tile--soft" style={{ gap: 6, justifyContent: "center" }}>
-                  <span className="b-avatar" style={{ background: "var(--accent)", color: "var(--on-accent)" }}>
+                <Link
+                  to="/metas"
+                  className="b-tile b-tile--soft"
+                  style={{ gap: 6, justifyContent: "center" }}
+                >
+                  <span
+                    className="b-avatar"
+                    style={{ background: "var(--accent)", color: "var(--on-accent)" }}
+                  >
                     <Icon name="target" />
                   </span>
                   <span className="b-title" style={{ marginTop: 4 }}>
@@ -194,12 +219,22 @@ export default function Home() {
                 <div className="b-tile b-tile--warning" style={{ gap: 4 }}>
                   <span
                     className="b-avatar"
-                    style={{ width: 32, height: 32, background: "var(--warning-subtle)", color: "var(--warning)" }}
+                    style={{
+                      width: 32,
+                      height: 32,
+                      background: "var(--warning-subtle)",
+                      color: "var(--warning)",
+                    }}
                   >
                     <Icon name="clock" size={18} />
                   </span>
-                  <span className="footnote" style={{ color: "var(--warning)", fontWeight: 700, marginTop: 4 }}>
-                    {data.nextPayment.date === data.today ? "Hoy" : `El ${Number(data.nextPayment.date.slice(8))}`}
+                  <span
+                    className="footnote"
+                    style={{ color: "var(--warning)", fontWeight: 700, marginTop: 4 }}
+                  >
+                    {data.nextPayment.date === data.today
+                      ? "Hoy"
+                      : `El ${Number(data.nextPayment.date.slice(8))}`}
                   </span>
                   <span className="b-title">{data.nextPayment.concept}</span>
                   <span className="b-money">{formatEuro(-data.nextPayment.amount)}</span>
@@ -240,7 +275,11 @@ export default function Home() {
               <h2 className="b-title" id="latest">
                 Últimos movimientos
               </h2>
-              <Link to="/movimientos" className="footnote" style={{ color: "var(--accent-text)", fontWeight: 700 }}>
+              <Link
+                to="/movimientos"
+                className="footnote"
+                style={{ color: "var(--accent-text)", fontWeight: 700 }}
+              >
                 Ver todos
               </Link>
             </div>

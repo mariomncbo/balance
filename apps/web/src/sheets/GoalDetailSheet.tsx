@@ -37,7 +37,11 @@ export default function GoalDetailSheet({ id }: { id: string }) {
       }
     >
       {goal ? (
-        <Detail goal={goal} accounts={accounts.data?.accounts ?? []} onEdit={() => open({ kind: "goal", id })} />
+        <Detail
+          goal={goal}
+          accounts={accounts.data?.accounts ?? []}
+          onEdit={() => open({ kind: "goal", id })}
+        />
       ) : goals.error ? (
         <ErrorState error={goals.error} onRetry={goals.reload} />
       ) : goals.loading ? (
@@ -74,9 +78,11 @@ function Detail({
   const canMove = accounts.length >= 2;
   const value = parseEuro(amount);
 
-  const defaultTo = accounts.some((a) => a.id === g.accountId) ? (g.accountId ?? "") : (accounts[0]?.id ?? "");
+  const defaultTo = accounts.some((a) => a.id === g.accountId)
+    ? (g.accountId ?? "")
+    : (accounts[0]?.id ?? "");
   const toId = toPick ?? defaultTo;
-  const fromId = fromPick ?? (accounts.find((a) => a.id !== toId)?.id ?? toId);
+  const fromId = fromPick ?? accounts.find((a) => a.id !== toId)?.id ?? toId;
 
   async function contribute() {
     if (!value || value <= 0) {
@@ -124,7 +130,10 @@ function Detail({
           <span className="subhead b-num" style={{ color: "var(--text-secondary)" }}>
             de {euroRound(g.target)}
           </span>
-          <span className="subhead b-num" style={{ marginLeft: "auto", color: "var(--accent-text)", fontWeight: 800 }}>
+          <span
+            className="subhead b-num"
+            style={{ marginLeft: "auto", color: "var(--accent-text)", fontWeight: 800 }}
+          >
             {g.progress} %
           </span>
         </div>
@@ -142,7 +151,9 @@ function Detail({
         ) : (
           <span className="footnote" style={{ color: "var(--text-secondary)" }}>
             Te faltan {euroRound(g.remaining)} · aparta{" "}
-            {g.short ? amountText(g) : `${amountText(g)} hasta ${monthName(monthOf(g.deadline)).toLowerCase()}`}
+            {g.short
+              ? amountText(g)
+              : `${amountText(g)} hasta ${monthName(monthOf(g.deadline)).toLowerCase()}`}
           </span>
         )}
       </div>
@@ -197,7 +208,8 @@ function Detail({
             </>
           ) : (
             <p className="footnote" style={{ margin: 0, color: "var(--text-secondary)" }}>
-              Con una sola cuenta, la aportación solo sube la meta. Añade otra cuenta para mover dinero entre ellas.
+              Con una sola cuenta, la aportación solo sube la meta. Añade otra cuenta para mover dinero entre
+              ellas.
             </p>
           )}
           {error && (
@@ -236,7 +248,9 @@ function Detail({
                     <p className="b-money b-money--income" style={{ margin: 0 }}>
                       {formatEuro(c.amount, { signed: true })}
                     </p>
-                    <p className="b-sub">{dayLabel(c.date, today) + (c.transferId ? " · entre cuentas" : "")}</p>
+                    <p className="b-sub">
+                      {dayLabel(c.date, today) + (c.transferId ? " · entre cuentas" : "")}
+                    </p>
                   </div>
                   <button
                     type="button"

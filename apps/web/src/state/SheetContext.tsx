@@ -1,3 +1,4 @@
+import type { MovementDraft } from "../lib/movementDraft";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
 export type SheetState =
@@ -6,12 +7,16 @@ export type SheetState =
       id?: string;
       /** En el onboarding se guarda en el dispositivo, no en la API. */ local?: boolean;
     }
-  | { kind: "movement"; mode?: "mano" | "ia" | "escaneo"; id?: string }
+  | { kind: "movement"; mode?: "mano" | "ia" | "escaneo"; id?: string; draft?: MovementDraft }
+  | { kind: "scan" }
+  | { kind: "ai" }
   | { kind: "recurring"; id?: string }
   | { kind: "goal"; id?: string }
   | { kind: "goalDetail"; id: string }
   | { kind: "menu" }
   | { kind: "total" }
+  | { kind: "profile" }
+  | { kind: "deleteAccount" }
   | null;
 
 interface SheetValue {

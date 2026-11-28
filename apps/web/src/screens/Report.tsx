@@ -50,9 +50,9 @@ export default function Report() {
       {loading && !s && <LoadingTiles />}
       {error && !s && <ErrorState error={error} onRetry={reload} />}
       {s && (
-        <div className="b-grid">
+        <div className="stack" style={{ gap: 10 }}>
           <div
-            className={`b-tile b-span2 ${s.saved >= 0 ? "b-tile--income" : "b-tile--expense"}`}
+            className={`b-tile ${s.saved >= 0 ? "b-tile--income" : "b-tile--expense"}`}
             style={{ gap: 2, padding: 18 }}
           >
             <span
@@ -66,7 +66,7 @@ export default function Report() {
                 className="b-big"
                 style={{
                   fontSize: 36,
-                  lineHeight: "40px",
+                  paddingBottom: 0,
                   color: s.saved >= 0 ? "var(--income)" : "var(--expense)",
                 }}
               >
@@ -76,6 +76,8 @@ export default function Report() {
                 <span
                   className="b-pill"
                   style={{
+                    whiteSpace: "nowrap",
+                    flex: "none",
                     background: "var(--surface)",
                     color: s.saved >= 0 ? "var(--income)" : "var(--expense)",
                   }}
@@ -85,25 +87,27 @@ export default function Report() {
               )}
             </div>
           </div>
-          <div className="b-tile" style={{ gap: 2 }}>
-            <span className="b-eyebrow">Ingresos</span>
-            <span className="b-money b-money--income" style={{ fontSize: 18 }}>
-              {formatEuro(s.income, { signed: true })}
-            </span>
-          </div>
-          <div className="b-tile" style={{ gap: 2 }}>
-            <span className="b-eyebrow">Gastos</span>
-            <span className="b-money" style={{ fontSize: 18 }}>
-              {formatEuro(-s.expense)}
-            </span>
+          <div className="b-grid">
+            <div className="b-tile" style={{ gap: 2 }}>
+              <span className="b-eyebrow">Ingresos</span>
+              <span className="b-money b-money--income" style={{ fontSize: 18 }}>
+                {formatEuro(s.income, { signed: true })}
+              </span>
+            </div>
+            <div className="b-tile" style={{ gap: 2 }}>
+              <span className="b-eyebrow">Gastos</span>
+              <span className="b-money" style={{ fontSize: 18 }}>
+                {formatEuro(-s.expense)}
+              </span>
+            </div>
           </div>
           {s.vsPrevious !== null && s.vsPrevious !== 0 && (
             <div
-              className="b-tile b-tile--soft b-span2"
-              style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: "12px 14px" }}
+              className="b-tile b-tile--soft"
+              style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14 }}
             >
               <span className="b-avatar" style={{ background: "var(--accent)", color: "var(--on-accent)" }}>
-                <Icon name={s.vsPrevious > 0 ? "arrowDown" : "arrowUp"} />
+                <Icon name={s.vsPrevious > 0 ? "arrowDownRight" : "arrowUpRight"} size={18} />
               </span>
               <span className="subhead">
                 Has gastado{" "}
@@ -114,7 +118,7 @@ export default function Report() {
               </span>
             </div>
           )}
-          <div className="b-tile b-span2" style={{ gap: 10 }}>
+          <div className="b-tile" style={{ gap: 10 }}>
             <span className="b-eyebrow">En qué se fue</span>
             {s.byCategory.length === 0 ? (
               <span className="b-sub">No hay gastos este mes.</span>
@@ -135,12 +139,12 @@ export default function Report() {
                     />
                   ))}
                 </div>
-                <ul className="b-grid" style={{ gap: "6px 12px" }}>
+                <ul className="stack" style={{ gap: 10 }}>
                   {s.byCategory.map((c, i) => (
                     <li
                       key={c.category}
                       className="subhead"
-                      style={{ display: "flex", alignItems: "center", gap: 8 }}
+                      style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 17.94 }}
                     >
                       <span className="b-dot" style={{ background: SLICE[Math.min(i, SLICE.length - 1)] }} />
                       <span style={{ flexGrow: 1 }}>{c.label}</span>
@@ -154,7 +158,7 @@ export default function Report() {
             )}
           </div>
           {month === current && data.goals.goals.length > 0 && (
-            <div className="b-tile b-span2" style={{ gap: 10 }}>
+            <div className="b-tile" style={{ gap: 10 }}>
               <span className="b-eyebrow">Metas</span>
               {data.goals.goals.map((g) => (
                 <div
@@ -164,6 +168,7 @@ export default function Report() {
                     gridTemplateColumns: "1fr 90px 44px",
                     gap: 10,
                     alignItems: "center",
+                    minHeight: 17.94,
                   }}
                 >
                   <span className="subhead">{g.name}</span>

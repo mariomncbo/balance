@@ -1,13 +1,18 @@
 import { useState } from "react";
 import { AccountSelect } from "../components/AccountSelect";
 import { AmountInput } from "../components/AmountInput";
+import { DateField } from "../components/DateField";
+import { DeleteBlock } from "../components/DeleteBlock";
+import { DurationField } from "../components/DurationField";
 import { Field } from "../components/Field";
 import { Icon, type IconName } from "../components/Icon";
 import { Sheet } from "../components/Sheet";
 import { api } from "../lib/api";
 import { CATEGORY_LABEL, EXPENSE_CATEGORIES } from "../lib/categories";
-import { parseEuro } from "../lib/money";
-import type { Balances, Category, Recurring } from "../lib/types";
+import { todayMadrid } from "../lib/dates";
+import { centsToInput, parseEuro } from "../lib/money";
+import { everyLabel, parseDuration } from "../lib/timeUnit";
+import type { Balances, Category, Recurring, TimeUnit } from "../lib/types";
 import { useApi } from "../lib/useApi";
 import { useData } from "../state/DataContext";
 import { useSheet } from "../state/SheetContext";
@@ -25,7 +30,6 @@ function parseEnd(text: string): { ok: boolean; value?: string } {
   const m = /^(0?[1-9]|1[0-2])\/(\d{4})$/.exec(text.trim());
   return m ? { ok: true, value: `${m[2]}-${String(m[1]).padStart(2, "0")}` } : { ok: false };
 }
-const euros = (c?: number) => (c ? String(c / 100).replace(".", ",") : "");
 
 export default function RecurringSheet({ id }: { id?: string }) {
   const { close } = useSheet();
@@ -58,18 +62,20 @@ function RecurringForm({
   const { close } = useSheet();
   const { invalidate } = useData();
   const [kind, setKind] = useState<Kind>(initial?.kind ?? "expense");
-  const [amount, setAmount] = useState(euros(initial?.amount));
+  const [amount, setAmount] = useState(centsToInput(initial?.amount));
   const [concept, setConcept] = useState(initial?.concept ?? "");
   const [day, setDay] = useState(String(initial?.day ?? ""));
-  const [yearly, setYearly] = useState(initial?.frequency.unit === "year");
+  const [everyText, setEveryText] = useState(String(initial?.frequency.every ?? 1));
+  const [unit, setUnit] = useState<TimeUnit>(initial?.frequency.unit ?? "month");
+  // Con días o semanas no hay «día del mes»: se da la fecha del primer cobro.
+  const [firstDate, setFirstDate] = useState(initial?.startDate ?? todayMadrid());
   const [category, setCategory] = useState<Category>(initial?.category ?? "suscripciones");
-  const [accountId, setAccountId] = useState(initial?.accountId ?? accounts[0]?.id ?? "");
-  const [pending, setPending] = useState(euros(initial?.loan?.pending));
-  const [principal, setPrincipal] = useState(euros(initial?.loan?.principal));
+  const [accountId, setAccountId] = useState(initial ? (initial.accountId ?? "") : (accounts[0]?.id ?? ""));
+  const [pending, setPending] = useState(centsToInput(initial?.loan?.pending));
+  const [principal, setPrincipal] = useState(centsToInput(initial?.loan?.principal));
   const [end, setEnd] = useState(fromEnd(initial?.loan?.endMonth));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const pickKind = (k: Kind) => {
     setKind(k);
@@ -80,10 +86,14 @@ function RecurringForm({
   async function save() {
     const cents = parseEuro(amount);
     const d = Number(day);
+    const dur = parseDuration(unit, everyText);
+    const byDate = unit === "day" || unit === "week";
     const e: Record<string, string> = {};
     if (!cents) e.amount = "Escribe un importe válido, por ejemplo 9,99";
     if (!concept.trim()) e.concept = "Ponle un nombre, por ejemplo Netflix";
-    if (!Number.isInteger(d) || d < 1 || d > 31) e.day = "Un día entre 1 y 31";
+    if (!byDate && (!Number.isInteger(d) || d < 1 || d > 31)) e.day = "Un día entre 1 y 31";
+    if ("error" in dur) e.every = dur.error;
+    if (byDate && !/^\d{4}-\d{2}-\d{2}$/.test(firstDate)) e.first = "Elige una fecha";
     const pend = parseEuro(pending);
     const prin = principal.trim() ? parseEuro(principal) : undefined;
     const endM = parseEnd(end);
@@ -93,7 +103,7 @@ function RecurringForm({
       if (!endM.ok) e.end = "Usa el formato mm/aaaa";
     }
     setErrors(e);
-    if (Object.keys(e).length > 0 || !cents) return;
+    if (Object.keys(e).length > 0 || !cents || "error" in dur) return;
     setBusy(true);
     try {
       const params: Record<string, unknown> = {
@@ -101,9 +111,9 @@ function RecurringForm({
         amount: cents,
         concept: concept.trim(),
         category,
-        day: d,
-        frequencyUnit: yearly ? "year" : "month",
-        frequencyEvery: 1,
+        ...(byDate ? { startDate: firstDate } : { day: d }),
+        frequencyUnit: unit,
+        frequencyEvery: dur.value,
         ...(accountId ? { accountId } : {}),
         ...(kind === "loan"
           ? {
@@ -152,21 +162,25 @@ function RecurringForm({
             aria-pressed={kind === k.id}
             onClick={() => pickKind(k.id)}
           >
-            <Icon name={k.icon} size={20} />
+            <Icon name={k.icon} size={18} />
             {k.label}
           </button>
         ))}
       </div>
       <div className="b-tile" style={{ alignItems: "center", padding: 16, gap: 4 }}>
         <AmountInput
-          label={yearly ? "Cada año" : "Cada mes"}
+          label={everyLabel(
+            unit,
+            "value" in parseDuration(unit, everyText)
+              ? (parseDuration(unit, everyText) as { value: number }).value
+              : 1,
+          )}
           value={amount}
           onChange={(v) => {
             setAmount(v);
             clear("amount");
           }}
           error={errors.amount}
-          autoFocus={!id}
         />
       </div>
       <Field
@@ -179,7 +193,26 @@ function RecurringForm({
         error={errors.concept}
         placeholder={kind === "income" ? "Nómina" : kind === "loan" ? "Hipoteca" : "Netflix"}
       />
-      <div className="b-grid">
+      <DurationField
+        label="¿Cada cuánto?"
+        amount={everyText}
+        unit={unit}
+        onAmount={(v) => {
+          setEveryText(v);
+          clear("every");
+        }}
+        onUnit={setUnit}
+        error={errors.every}
+      />
+      {unit === "day" || unit === "week" ? (
+        <DateField
+          label="Primer cobro"
+          value={firstDate}
+          onChange={setFirstDate}
+          error={errors.first}
+          help={`Desde ese día se repite ${everyLabel(unit, Number(everyText) || 1).toLowerCase()}.`}
+        />
+      ) : (
         <Field
           label="Día de cobro"
           inputMode="numeric"
@@ -191,23 +224,7 @@ function RecurringForm({
           error={errors.day}
           placeholder="5"
         />
-        <div className="b-field">
-          <span className="b-label">Frecuencia</span>
-          <div
-            className="b-seg"
-            role="group"
-            aria-label="Frecuencia"
-            style={{ minHeight: 54, alignItems: "center" }}
-          >
-            <button type="button" aria-pressed={!yearly} onClick={() => setYearly(false)}>
-              Mensual
-            </button>
-            <button type="button" aria-pressed={yearly} onClick={() => setYearly(true)}>
-              Anual
-            </button>
-          </div>
-        </div>
-      </div>
+      )}
       {kind !== "income" && (
         <div className="stack" style={{ gap: 8 }}>
           <span className="b-label">Categoría</span>
@@ -286,39 +303,15 @@ function RecurringForm({
       >
         {busy ? "Guardando…" : "Guardar"}
       </button>
-      {id &&
-        (confirmDelete ? (
-          <div className="b-tile stack" role="alertdialog" aria-label="Confirmar borrado">
-            <p className="b-title">¿Borrar este fijo?</p>
-            <p className="b-sub">Dejará de apuntarse solo. Los movimientos que ya se apuntaron se quedan.</p>
-            <div className="b-grid" style={{ gap: 8 }}>
-              <button
-                type="button"
-                className="b-btn b-btn--secondary b-btn--sm"
-                onClick={() => setConfirmDelete(false)}
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                className="b-btn b-btn--destructive b-btn--sm"
-                disabled={busy}
-                onClick={() => void remove()}
-              >
-                Borrar
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="b-btn b-btn--link"
-            style={{ alignSelf: "center", color: "var(--expense)" }}
-            onClick={() => setConfirmDelete(true)}
-          >
-            Borrar fijo
-          </button>
-        ))}
+      {id && (
+        <DeleteBlock
+          label="Borrar fijo"
+          question="¿Borrar este fijo?"
+          detail="Dejará de apuntarse solo. Los movimientos que ya se apuntaron se quedan."
+          busy={busy}
+          onDelete={() => void remove()}
+        />
+      )}
     </>
   );
 }

@@ -1,12 +1,7 @@
 import { NavLink, Outlet } from "react-router";
 import { useSheet } from "../state/SheetContext";
-import { Icon, type IconName } from "./Icon";
-
-const TABS: { to: string; label: string; icon: IconName; end?: boolean }[] = [
-  { to: "/", label: "Principal", icon: "home", end: true },
-  { to: "/movimientos", label: "Movimientos", icon: "moves" },
-  { to: "/metas", label: "Metas", icon: "target" },
-];
+import { Icon } from "./Icon";
+import { TabBar } from "./TabBar";
 
 /**
  * Marco de las tres pestañas, como en iOS: arriba el «+» (menú) a la izquierda y la cápsula con Asistente y
@@ -36,20 +31,17 @@ export function TabLayout() {
         </div>
       </div>
       <Outlet />
-      <nav className="nav-bottom" aria-label="Principal">
-        <div className="b-tabbar b-glass">
-          {TABS.map((t) => (
-            <NavLink key={t.to} to={t.to} end={t.end} className="b-tab" aria-label={t.label}>
-              {({ isActive }) => (
-                <span style={{ display: "contents" }} aria-current={isActive ? "page" : undefined}>
-                  <Icon name={t.icon} size={26} />
-                  {t.label}
-                </span>
-              )}
-            </NavLink>
-          ))}
-        </div>
-      </nav>
+      <TabBar />
     </>
+  );
+}
+
+/** Pantallas de detalle (informe, ajustes, cuenta…): sin botones de arriba, pero con la barra de pestañas. */
+export function DetailLayout() {
+  return (
+    <div className="has-tabbar">
+      <Outlet />
+      <TabBar />
+    </div>
   );
 }

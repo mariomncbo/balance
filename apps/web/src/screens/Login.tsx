@@ -45,7 +45,7 @@ export default function Login() {
 
   return (
     <main className="b-screen" style={{ gap: 20 }}>
-      <div style={{ height: 40 }} />
+      <div style={{ height: 24 }} />
       <div
         className="b-tile b-tile--accent"
         style={{ alignItems: "flex-start", gap: 16, padding: 22, position: "relative", overflow: "hidden" }}
@@ -90,7 +90,7 @@ export default function Login() {
         <Link
           to="/recuperar"
           className="b-btn b-btn--link"
-          style={{ alignSelf: "flex-end", paddingRight: 4, minHeight: 36 }}
+          style={{ alignSelf: "flex-end", paddingRight: 4 }}
         >
           ¿Olvidaste tu contraseña?
         </Link>

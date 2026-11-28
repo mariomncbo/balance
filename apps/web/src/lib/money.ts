@@ -31,3 +31,7 @@ export function parseEuro(text: string): number | null {
   const cents = Math.round(Number(t) * 100);
   return Number.isSafeInteger(cents) ? cents : null;
 }
+
+/** Céntimos → texto para un campo de importe: «98400» → «984,00». */
+export const centsToInput = (cents: number | undefined | null): string =>
+  cents === undefined || cents === null ? "" : (cents / 100).toFixed(2).replace(".", ",");

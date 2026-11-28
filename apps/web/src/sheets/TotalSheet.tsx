@@ -44,7 +44,9 @@ export default function TotalSheet() {
                   aria-checked={on}
                   onClick={() => toggleExcluded(a.id)}
                 >
-                  <span className={`total-check${on ? " on" : ""}`}>{on && <Icon name="check" size={14} />}</span>
+                  <span className={`total-check${on ? " on" : ""}`}>
+                    {on && <Icon name="check" size={14} />}
+                  </span>
                   <span className="subhead" style={{ flexGrow: 1, textAlign: "left" }}>
                     {a.name}
                   </span>

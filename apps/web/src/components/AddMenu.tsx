@@ -18,13 +18,13 @@ export function AddMenu() {
         <button type="button" role="menuitem" onClick={() => open({ kind: "movement", mode: "mano" })}>
           <Icon name="pencil" size={20} />A mano
         </button>
-        <button type="button" role="menuitem" disabled aria-disabled="true">
+        <button type="button" role="menuitem" onClick={() => open({ kind: "ai" })}>
           <Icon name="spark" size={20} />
-          IA<span className="b-pill b-pill--accent menu-soon">Pronto</span>
+          IA
         </button>
-        <button type="button" role="menuitem" disabled aria-disabled="true">
+        <button type="button" role="menuitem" onClick={() => open({ kind: "scan" })}>
           <Icon name="camera" size={20} />
-          Escaneo<span className="b-pill b-pill--accent menu-soon">Pronto</span>
+          Escaneo
         </button>
       </div>
     </div>

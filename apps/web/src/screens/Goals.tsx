@@ -63,7 +63,9 @@ function WideTile({ g, onOpen }: { g: GoalPlan; onOpen: () => void }) {
         {g.done ? (
           <span style={{ color: "var(--income)", fontWeight: 700 }}>Conseguida</span>
         ) : g.behind ? (
-          <span style={{ color: "var(--warning)", fontWeight: 700 }}>Aparta {amountText(g)} · con retraso</span>
+          <span style={{ color: "var(--warning)", fontWeight: 700 }}>
+            Aparta {amountText(g)} · con retraso
+          </span>
         ) : (
           <span>
             Aparta <b style={{ color: "var(--accent-text)" }}>{amountText(g)}</b>
@@ -107,9 +109,7 @@ export default function Goals() {
         <div className="stack" style={{ gap: 10 }}>
           <div className="b-tile b-tile--accent" style={{ padding: 18, gap: 4 }}>
             <span className="b-eyebrow">Para cumplir todas tus metas</span>
-            <span className="b-big">
-              {formatMonthly(data.monthlyTotal)} al mes
-            </span>
+            <span className="b-big">{formatMonthly(data.monthlyTotal)} al mes</span>
             <span className="footnote" style={{ fontWeight: 600 }}>
               Llevas {euroRound(data.saved)} de {euroRound(data.target)}{" "}
               {data.goals.length === 1 ? "en tu meta" : `entre las ${spelled(data.goals.length)}`}

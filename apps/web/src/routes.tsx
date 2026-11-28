@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate, Outlet, type RouteObject } from "react-router";
 import { SheetHost } from "./components/SheetHost";
 import { PublicOnly, RequireAuth, RequireSession } from "./state/guards";
-import { TabLayout } from "./components/TabLayout";
+import { DetailLayout, TabLayout } from "./components/TabLayout";
 
 type Screen = () => Promise<{ default: React.ComponentType }>;
 const lazy = (load: Screen): Pick<RouteObject, "lazy"> => ({
@@ -37,6 +37,7 @@ export const routes: RouteObject[] = [
         ],
       },
       { path: "verificar", ...lazy(() => import("./screens/Verify")) },
+      { path: "confirmar", ...lazy(() => import("./screens/Verify")) },
       { path: "nueva-contrasena", ...lazy(() => import("./screens/NewPassword")) },
       {
         element: <RequireSession />,
@@ -57,12 +58,17 @@ export const routes: RouteObject[] = [
               { path: "metas", ...lazy(() => import("./screens/Goals")) },
             ],
           },
-          { path: "movimientos/:id", ...lazy(() => import("./screens/MovementDetail")) },
-          { path: "cuentas/:id", ...lazy(() => import("./screens/AccountDetail")) },
-          { path: "informe", ...lazy(() => import("./screens/Report")) },
-          { path: "ajustes", ...lazy(() => import("./screens/Settings")) },
-          { path: "chat", ...lazy(() => import("./screens/ComingSoon")) },
-          { path: "atajo", ...lazy(() => import("./screens/ComingSoon")) },
+          {
+            element: <DetailLayout />,
+            children: [
+              { path: "movimientos/:id", ...lazy(() => import("./screens/MovementDetail")) },
+              { path: "cuentas/:id", ...lazy(() => import("./screens/AccountDetail")) },
+              { path: "informe", ...lazy(() => import("./screens/Report")) },
+              { path: "ajustes", ...lazy(() => import("./screens/Settings")) },
+              { path: "chat", ...lazy(() => import("./screens/Chat")) },
+              { path: "atajo", ...lazy(() => import("./screens/ShortcutGuide")) },
+            ],
+          },
         ],
       },
       { path: "*", element: <Navigate to="/" replace /> },

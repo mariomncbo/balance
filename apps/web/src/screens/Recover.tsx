@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { BackButton } from "../components/Header";
 import { Field } from "../components/Field";
 import { Icon } from "../components/Icon";
+import { recoveryUrl } from "../lib/authLinks";
 import { supabase } from "../lib/supabase";
 import { EMAIL } from "../lib/validation";
 
@@ -18,7 +19,7 @@ export default function Recover() {
     setError(null);
     // Siempre se enseña la misma confirmación: no se revela si el correo tiene cuenta.
     const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: `${location.origin}${import.meta.env.BASE_URL}nueva-contrasena`,
+      redirectTo: recoveryUrl(),
     });
     setBusy(false);
     if (err && err.status !== 400 && err.status !== 422)
@@ -27,7 +28,7 @@ export default function Recover() {
   }
 
   return (
-    <main className="b-screen" style={{ gap: 20 }}>
+    <form className="b-screen" style={{ gap: 20 }} onSubmit={submit} noValidate>
       <div>
         <BackButton to="/entrar" />
       </div>
@@ -37,7 +38,7 @@ export default function Recover() {
           Escribe el correo de tu cuenta y te enviaremos un enlace para crear una nueva.
         </p>
       </div>
-      <form className="stack" onSubmit={submit} noValidate>
+      <div className="stack">
         <div className="b-tile">
           <Field
             label="Correo"
@@ -71,11 +72,13 @@ export default function Recover() {
             </div>
           </div>
         )}
-        <div className="b-spacer" />
+      </div>
+      <div className="b-spacer" />
+      <div className="b-actions">
         <button type="submit" className="b-btn b-btn--primary b-btn--block" disabled={busy}>
           {busy ? "Enviando…" : sent ? "Enviar de nuevo" : "Enviar enlace"}
         </button>
-      </form>
-    </main>
+      </div>
+    </form>
   );
 }

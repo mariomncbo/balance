@@ -59,7 +59,7 @@ export default function Unlock() {
 
   return (
     <main className="b-screen" style={{ alignItems: "center", gap: 24 }}>
-      <div className="stack" style={{ alignItems: "center", gap: 10, paddingTop: 20 }}>
+      <div className="stack" style={{ alignItems: "center", gap: 10, paddingTop: 4 }}>
         <span
           style={{
             width: 64,
@@ -77,7 +77,11 @@ export default function Unlock() {
         </h1>
         <p className="b-sub">Introduce tu código</p>
       </div>
-      <div className="stack" style={{ alignItems: "center", minHeight: 100 }} aria-live="polite">
+      <div
+        className="stack"
+        style={{ alignItems: "center", justifyContent: "center", minHeight: 100 }}
+        aria-live="polite"
+      >
         <div className={`b-pin${msg ? " b-pin--error" : ""}`} aria-hidden="true">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className={`b-pin__box${i === pin.length ? " b-pin__box--focus" : ""}`}>

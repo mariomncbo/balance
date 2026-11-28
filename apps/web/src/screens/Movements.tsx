@@ -54,7 +54,9 @@ function FixedHero({ fm }: { fm: FixedMonth }) {
               ? `Todo pagado. Próximo: ${fm.nextAfterMonth.fixed.concept}, el ${shortDate(fm.nextAfterMonth.date)}`
               : ""}
         </span>
-        {fm.freeAfterFixed !== null && <span>Libre tras fijos: {formatEuro(fm.freeAfterFixed, { round: true })}</span>}
+        {fm.freeAfterFixed !== null && (
+          <span>Libre tras fijos: {formatEuro(fm.freeAfterFixed, { round: true })}</span>
+        )}
       </div>
     </div>
   );
@@ -109,7 +111,11 @@ function FixedSection({ fixed, month, today }: { fixed: Recurring[]; month: Tran
             ))}
             {fm.later.map((r) => (
               <li key={r.id}>
-                <FixedRow r={r} subtitle={laterLabel(r)} onOpen={() => open({ kind: "recurring", id: r.id })} />
+                <FixedRow
+                  r={r}
+                  subtitle={laterLabel(r)}
+                  onOpen={() => open({ kind: "recurring", id: r.id })}
+                />
               </li>
             ))}
           </ul>

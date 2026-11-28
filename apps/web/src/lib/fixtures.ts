@@ -1,17 +1,17 @@
 // Datos de ejemplo para depurar y comparar la interfaz con iOS sin red ni cuenta. Equivale al argumento
 // `-fixtures` de la app iOS (apps/ios/balance/balance/Core/Fixtures.swift) y usa los mismos datos.
 // Solo existe en desarrollo: `import.meta.env.DEV` vale false al compilar y todo este módulo se descarta.
-// Se activa abriendo la app con `?fixtures` (o `?fixtures=empty` para ver los estados vacíos).
+// Se activa abriendo la app con `?fixtures` (`?fixtures=empty` para ver los estados vacíos, `?fixtures=locked` para ver el desbloqueo).
 
 import type { Profile } from "./useProfile";
 
-function readMode(): "off" | "on" | "empty" {
+function readMode(): "off" | "on" | "empty" | "locked" {
   if (!import.meta.env.DEV) return "off";
   try {
     const q = new URLSearchParams(location.search).get("fixtures");
-    if (q !== null) sessionStorage.setItem("balance.fixtures", q === "empty" ? "empty" : "on");
+    if (q !== null) sessionStorage.setItem("balance.fixtures", q === "empty" || q === "locked" ? q : "on");
     const v = sessionStorage.getItem("balance.fixtures");
-    return v === "empty" ? "empty" : v === "on" ? "on" : "off";
+    return v === "empty" || v === "locked" ? v : v === "on" ? "on" : "off";
   } catch {
     return "off";
   }
@@ -20,19 +20,82 @@ function readMode(): "off" | "on" | "empty" {
 const mode = readMode();
 export const fixturesOn = mode !== "off";
 const empty = mode === "empty";
+/** `?fixtures=locked`: arranca con el código puesto, para ver la pantalla de desbloqueo. */
+export const fixturesLocked = mode === "locked";
 
 export const fixtureProfile: Profile = { name: "Mario", username: "mario", email: "mario@correo.com" };
 
 const today = "2026-11-24";
 
 const tx = [
-  { id: "t2", accountId: "a1", amount: -1299, concept: "Netflix", category: "suscripciones", date: "2026-11-24", source: "fijo" },
-  { id: "t1", accountId: "a1", amount: -4890, concept: "Mercadona", category: "comida", date: "2026-11-24", source: "atajo" },
-  { id: "t7", accountId: "a2", amount: 5000, concept: "Aportación a PS5", category: "otros", date: "2026-11-20", source: "manual", transfer: { id: "tr-c1", goalId: "g1", contributionId: "c1" } },
-  { id: "t6", accountId: "a1", amount: -5000, concept: "Aportación a PS5", category: "otros", date: "2026-11-20", source: "manual", transfer: { id: "tr-c1", goalId: "g1", contributionId: "c1" } },
-  { id: "t3", accountId: "a1", amount: -5500, concept: "Gasolina", category: "transporte", date: "2026-11-20", source: "manual" },
-  { id: "t5", accountId: "a2", amount: -70299, concept: "Hipoteca", category: "hogar", date: "2026-11-05", source: "fijo", note: "Cuota de noviembre", recurringId: "r3" },
-  { id: "t4", accountId: "a1", amount: 185000, concept: "Nómina", category: "ingresos", date: "2026-11-01", source: "fijo", recurringId: "r2" },
+  {
+    id: "t2",
+    accountId: "a1",
+    amount: -1299,
+    concept: "Netflix",
+    category: "suscripciones",
+    date: "2026-11-24",
+    source: "fijo",
+  },
+  {
+    id: "t1",
+    accountId: "a1",
+    amount: -4890,
+    concept: "Mercadona",
+    category: "comida",
+    date: "2026-11-24",
+    source: "atajo",
+  },
+  {
+    id: "t7",
+    accountId: "a2",
+    amount: 5000,
+    concept: "Aportación a PS5",
+    category: "otros",
+    date: "2026-11-20",
+    source: "manual",
+    transfer: { id: "tr-c1", goalId: "g1", contributionId: "c1" },
+  },
+  {
+    id: "t6",
+    accountId: "a1",
+    amount: -5000,
+    concept: "Aportación a PS5",
+    category: "otros",
+    date: "2026-11-20",
+    source: "manual",
+    transfer: { id: "tr-c1", goalId: "g1", contributionId: "c1" },
+  },
+  {
+    id: "t3",
+    accountId: "a1",
+    amount: -5500,
+    concept: "Gasolina",
+    category: "transporte",
+    date: "2026-11-20",
+    source: "manual",
+  },
+  {
+    id: "t5",
+    accountId: "a2",
+    amount: -70299,
+    concept: "Hipoteca",
+    category: "hogar",
+    date: "2026-11-05",
+    source: "fijo",
+    note: "Cuota de noviembre",
+    recurringId: "r3",
+  },
+  {
+    id: "t4",
+    accountId: "a1",
+    amount: 185000,
+    concept: "Nómina",
+    category: "ingresos",
+    date: "2026-11-01",
+    source: "fijo",
+    recurringId: "r2",
+  },
 ];
 
 const summary = {
@@ -52,7 +115,9 @@ const summary = {
   vsPrevious: 9630,
 };
 
-const contributions: { id: string; date: string; amount: number }[] = [{ id: "c1", date: "2026-11-20", amount: 5000 }];
+const contributions: { id: string; date: string; amount: number }[] = [
+  { id: "c1", date: "2026-11-20", amount: 5000 },
+];
 let nextContribution = 2;
 
 function goal() {
@@ -104,7 +169,15 @@ export function fixtureData(action: string, params: Params): unknown {
   switch (action) {
     case "home":
       return empty
-        ? { today, balances: { total: 0, accounts: [] }, month: summary, lastDays: { days: [], total: 0 }, nextPayment: null, topGoal: null, latest: [] }
+        ? {
+            today,
+            balances: { total: 0, accounts: [] },
+            month: summary,
+            lastDays: { days: [], total: 0 },
+            nextPayment: null,
+            topGoal: null,
+            latest: [],
+          }
         : {
             today,
             balances,
@@ -133,11 +206,76 @@ export function fixtureData(action: string, params: Params): unknown {
       return tx.find((t) => t.id === params.id) ?? tx[0];
     case "recurring.list":
       return [
-        { id: "r1", kind: "expense", amount: 1299, concept: "Netflix", category: "suscripciones", accountId: "a1", day: 29, frequency: { unit: "month", every: 1 }, startDate: "2026-01-29", loan: null, nextDate: "2026-11-29", progress: null },
-        { id: "r5", kind: "expense", amount: 1500, concept: "Pádel", category: "ocio", accountId: "a1", day: 6, frequency: { unit: "week", every: 1 }, startDate: "2026-11-06", loan: null, nextDate: "2026-11-27", progress: null },
-        { id: "r4", kind: "expense", amount: 5800, concept: "Luz", category: "hogar", accountId: "a1", day: 28, frequency: { unit: "month", every: 1 }, startDate: "2026-01-28", loan: null, nextDate: "2026-11-28", progress: null },
-        { id: "r2", kind: "income", amount: 185000, concept: "Nómina", category: "ingresos", accountId: "a1", day: 1, frequency: { unit: "month", every: 1 }, startDate: "2026-01-01", loan: null, nextDate: "2026-12-01", progress: null },
-        { id: "r3", kind: "loan", amount: 64000, concept: "Hipoteca", category: "hogar", accountId: "a1", day: 5, frequency: { unit: "month", every: 1 }, startDate: "2016-06-05", loan: { pending: 9840000, endMonth: "2041-06", principal: 15870968 }, nextDate: "2026-12-05", progress: 38 },
+        {
+          id: "r1",
+          kind: "expense",
+          amount: 1299,
+          concept: "Netflix",
+          category: "suscripciones",
+          accountId: "a1",
+          day: 29,
+          frequency: { unit: "month", every: 1 },
+          startDate: "2026-01-29",
+          loan: null,
+          nextDate: "2026-11-29",
+          progress: null,
+        },
+        {
+          id: "r5",
+          kind: "expense",
+          amount: 1500,
+          concept: "Pádel",
+          category: "ocio",
+          accountId: "a1",
+          day: 6,
+          frequency: { unit: "week", every: 1 },
+          startDate: "2026-11-06",
+          loan: null,
+          nextDate: "2026-11-27",
+          progress: null,
+        },
+        {
+          id: "r4",
+          kind: "expense",
+          amount: 5800,
+          concept: "Luz",
+          category: "hogar",
+          accountId: "a1",
+          day: 28,
+          frequency: { unit: "month", every: 1 },
+          startDate: "2026-01-28",
+          loan: null,
+          nextDate: "2026-11-28",
+          progress: null,
+        },
+        {
+          id: "r2",
+          kind: "income",
+          amount: 185000,
+          concept: "Nómina",
+          category: "ingresos",
+          accountId: "a1",
+          day: 1,
+          frequency: { unit: "month", every: 1 },
+          startDate: "2026-01-01",
+          loan: null,
+          nextDate: "2026-12-01",
+          progress: null,
+        },
+        {
+          id: "r3",
+          kind: "loan",
+          amount: 64000,
+          concept: "Hipoteca",
+          category: "hogar",
+          accountId: "a1",
+          day: 5,
+          frequency: { unit: "month", every: 1 },
+          startDate: "2016-06-05",
+          loan: { pending: 9840000, endMonth: "2041-06", principal: 15870968 },
+          nextDate: "2026-12-05",
+          progress: 38,
+        },
       ];
     case "goals.list": {
       if (empty) return { goals: [], monthlyTotal: 0, saved: 0, target: 0 };
@@ -145,8 +283,36 @@ export function fixtureData(action: string, params: Params): unknown {
       return {
         goals: [
           g1,
-          { id: "g2", name: "Viaje a Japón", target: 300000, saved: 90000, remaining: 210000, months: 4, monthly: 52500, deadline: "2027-03", progress: 30, behind: true, done: false, accountId: null, contributions: [] },
-          { id: "g3", name: "Fondo de emergencia", target: 600000, saved: 210000, remaining: 390000, months: 39, monthly: 10000, deadline: "2030-03", progress: 35, behind: false, done: false, accountId: null, contributions: [] },
+          {
+            id: "g2",
+            name: "Viaje a Japón",
+            target: 300000,
+            saved: 90000,
+            remaining: 210000,
+            months: 4,
+            monthly: 52500,
+            deadline: "2027-03",
+            progress: 30,
+            behind: true,
+            done: false,
+            accountId: null,
+            contributions: [],
+          },
+          {
+            id: "g3",
+            name: "Fondo de emergencia",
+            target: 600000,
+            saved: 210000,
+            remaining: 390000,
+            months: 39,
+            monthly: 10000,
+            deadline: "2030-03",
+            progress: 35,
+            behind: false,
+            done: false,
+            accountId: null,
+            contributions: [],
+          },
         ],
         monthlyTotal: 70200,
         saved: g1.saved + 90000 + 210000,
@@ -180,22 +346,61 @@ export function fixtureData(action: string, params: Params): unknown {
     case "shortcut.status":
       return empty
         ? { active: false, hint: null, createdAt: null, lastUsedAt: null, accountId: null }
-        : { active: true, hint: "3f9a", createdAt: "2026-11-20T10:00:00.000Z", lastUsedAt: "2026-11-24T09:12:00.000Z", accountId: null };
+        : {
+            active: true,
+            hint: "3f9a",
+            createdAt: "2026-11-20T10:00:00.000Z",
+            lastUsedAt: "2026-11-24T09:12:00.000Z",
+            accountId: null,
+          };
     case "shortcut.create":
       return { token: "bal_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx3f9a", hint: "3f9a" };
     case "parse.movement":
-      return { proposal: { accountId: "a1", amount: -4530, concept: "Gasolinera Shell", category: "transporte", date: today }, via: "ai", remaining: 39 };
+      return {
+        proposal: {
+          accountId: "a1",
+          amount: -4530,
+          concept: "Gasolinera Shell",
+          category: "transporte",
+          date: today,
+        },
+        via: "ai",
+        remaining: 39,
+      };
     case "scan.receipt":
-      return { proposal: { accountId: "a1", amount: -2345, concept: "Mercadona", category: "comida", date: today }, remaining: 19 };
+      return {
+        proposal: { accountId: "a1", amount: -2345, concept: "Mercadona", category: "comida", date: today },
+        remaining: 19,
+      };
     case "chat.ask": {
       const text = String(params.text ?? "").toLowerCase();
-      if (params.chip !== undefined || text.includes("gast")) return { kind: "answer", text: "Este mes has gastado 141,89 € (4 movimientos)." };
+      if (params.chip !== undefined || text.includes("gast"))
+        return { kind: "answer", text: "Este mes has gastado 141,89 € (4 movimientos)." };
       if (text.includes("€") || text.includes("euro"))
-        return { kind: "action", action: "movement", text: "¿Apunto un gasto de 12 € en «Mercadona» (comida, hoy) en BBVA?", proposal: { accountId: "a1", amount: -1200, concept: "Mercadona", category: "comida", date: today } };
-      if (text.includes("atajo")) return { kind: "answer", text: "Para que cada pago con Wallet se apunte solo, sigue la guía del Atajo de iPhone. Te la abro.", route: "shortcut" };
+        return {
+          kind: "action",
+          action: "movement",
+          text: "¿Apunto un gasto de 12 € en «Mercadona» (comida, hoy) en BBVA?",
+          proposal: { accountId: "a1", amount: -1200, concept: "Mercadona", category: "comida", date: today },
+        };
+      if (text.includes("atajo"))
+        return {
+          kind: "answer",
+          text: "Para que cada pago con Wallet se apunte solo, sigue la guía del Atajo de iPhone. Te la abro.",
+          route: "shortcut",
+        };
       if (text.includes("chiste") || text.includes("capital"))
-        return { kind: "answer", text: "Solo puedo ayudarte con tu dinero y con Balance: gastos, ingresos, saldo, metas, pagos fijos o cómo usar la app. Pregúntame algo de eso.", offTopic: true };
-      return { kind: "answer", text: "(Ejemplo de respuesta de la IA) Llevas 120 € en ocio este mes: si lo bajas a 80 €, llegarías antes a tu meta PS5.", ai: true, remaining: 29 };
+        return {
+          kind: "answer",
+          text: "Solo puedo ayudarte con tu dinero y con Balance: gastos, ingresos, saldo, metas, pagos fijos o cómo usar la app. Pregúntame algo de eso.",
+          offTopic: true,
+        };
+      return {
+        kind: "answer",
+        text: "(Ejemplo de respuesta de la IA) Llevas 120 € en ocio este mes: si lo bajas a 80 €, llegarías antes a tu meta PS5.",
+        ai: true,
+        remaining: 29,
+      };
     }
     case "report.month":
       return { summary, goals: { goals: [goal()], monthlyTotal: 7700, saved: 32000, target: 55000 } };

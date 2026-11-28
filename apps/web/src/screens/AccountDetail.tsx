@@ -28,7 +28,6 @@ export default function AccountDetail() {
     <main className="b-screen" style={{ gap: 14 }}>
       <Header
         title={account?.name ?? "Cuenta"}
-        to="/"
         right={
           account ? (
             <button
@@ -37,7 +36,7 @@ export default function AccountDetail() {
               aria-label="Editar cuenta"
               onClick={() => open({ kind: "account", id })}
             >
-              <Icon name="pencil" />
+              <Icon name="pencil" size={18} />
             </button>
           ) : undefined
         }
@@ -49,8 +48,8 @@ export default function AccountDetail() {
       )}
       {account && (
         <>
-          <div className="b-grid">
-            <div className="b-tile b-tile--accent b-span2" style={{ gap: 4, padding: 20 }}>
+          <div className="stack" style={{ gap: 10 }}>
+            <div className="b-tile b-tile--accent" style={{ gap: 4, padding: 20 }}>
               <div className="row-between">
                 <span className="b-eyebrow">{ACCOUNT_TYPE_LABEL[account.type]} · saldo actual</span>
                 <span
@@ -58,33 +57,36 @@ export default function AccountDetail() {
                   style={{
                     width: 36,
                     height: 36,
-                    background: "var(--accent-hover)",
+                    background: "transparent",
                     color: "var(--on-accent)",
+                    opacity: 0.85,
                   }}
                 >
-                  <Icon name="bank" size={18} />
+                  <Icon name="bank" size={16} />
                 </span>
               </div>
-              <span className="b-big" style={{ fontSize: 36, lineHeight: "40px" }}>
+              <span className="b-big" style={{ fontSize: 36, paddingBottom: 0 }}>
                 {formatEuro(account.balance)}
               </span>
               <span style={{ fontSize: 13, fontWeight: 600 }}>{account.share} % de todo tu dinero</span>
             </div>
-            <div className="b-tile b-tile--income" style={{ gap: 2 }}>
-              <span className="footnote" style={{ color: "var(--income)", fontWeight: 700 }}>
-                Entradas del mes
-              </span>
-              <span className="b-money" style={{ fontSize: 19, color: "var(--income)" }}>
-                {formatEuro(inflow, { signed: true })}
-              </span>
-            </div>
-            <div className="b-tile b-tile--expense" style={{ gap: 2 }}>
-              <span className="footnote" style={{ color: "var(--expense)", fontWeight: 700 }}>
-                Salidas del mes
-              </span>
-              <span className="b-money" style={{ fontSize: 19 }}>
-                {formatEuro(outflow)}
-              </span>
+            <div className="b-grid">
+              <div className="b-tile b-tile--income" style={{ gap: 2 }}>
+                <span className="footnote" style={{ color: "var(--income)", fontWeight: 700 }}>
+                  Entradas del mes
+                </span>
+                <span className="b-money" style={{ fontSize: 19, color: "var(--income)" }}>
+                  {formatEuro(inflow, { signed: true })}
+                </span>
+              </div>
+              <div className="b-tile b-tile--expense" style={{ gap: 2 }}>
+                <span className="footnote" style={{ color: "var(--expense)", fontWeight: 700 }}>
+                  Salidas del mes
+                </span>
+                <span className="b-money" style={{ fontSize: 19 }}>
+                  {formatEuro(outflow)}
+                </span>
+              </div>
             </div>
           </div>
           {list.data && items.length === 0 && (

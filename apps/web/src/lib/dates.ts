@@ -100,3 +100,9 @@ export function shortDate(d: string): string {
   const { m, day } = parseDate(d);
   return `${day} ${MONTHS_SHORT[m - 1]}`;
 }
+
+/** "2026-11-28" → "28 nov 2026". */
+export function dateWithYear(d: string): string {
+  const { y, m, day } = parseDate(d);
+  return `${day} ${MONTHS_SHORT[m - 1]} ${y}`;
+}

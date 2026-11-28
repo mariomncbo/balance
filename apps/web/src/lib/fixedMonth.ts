@@ -75,7 +75,11 @@ function timesLeftInMonth(r: Recurring, from: string): number {
 
 const byDate = (a: string | null, b: string | null) => (a ?? "9").localeCompare(b ?? "9");
 
-export function buildFixedMonth(recurring: Recurring[], transactions: Transaction[], today: string): FixedMonth {
+export function buildFixedMonth(
+  recurring: Recurring[],
+  transactions: Transaction[],
+  today: string,
+): FixedMonth {
   const month = monthOf(today);
   const thisMonth = transactions.filter((t) => monthOf(t.date) === month && t.recurringId);
   const paid: Paid[] = [];
@@ -85,19 +89,32 @@ export function buildFixedMonth(recurring: Recurring[], transactions: Transactio
 
   for (const r of recurring) {
     const posted = thisMonth.filter((t) => t.recurringId === r.id);
-    const lastPosted = posted.map((t) => t.date).sort().at(-1) ?? null;
+    const lastPosted =
+      posted
+        .map((t) => t.date)
+        .sort()
+        .at(-1) ?? null;
     if (r.kind === "income") {
       incomes.push({ fixed: r, received: lastPosted, next: r.nextDate });
       continue;
     }
     if (posted.length > 0) {
-      paid.push({ fixed: r, amount: posted.reduce((s, t) => s + Math.abs(t.amount), 0), date: lastPosted ?? today });
+      paid.push({
+        fixed: r,
+        amount: posted.reduce((s, t) => s + Math.abs(t.amount), 0),
+        date: lastPosted ?? today,
+      });
     }
     const next = r.nextDate;
     if (!next || next < today) continue;
     if (r.loan && r.loan.pending <= 0) continue;
     if (next === lastPosted) continue; // el de hoy ya se apuntó (su próxima fecha la da el servidor)
-    const item: Pending = { fixed: r, date: next, daysLeft: daysBetween(today, next), count: timesLeftInMonth(r, next) };
+    const item: Pending = {
+      fixed: r,
+      date: next,
+      daysLeft: daysBetween(today, next),
+      count: timesLeftInMonth(r, next),
+    };
     if (monthOf(next) === month) pending.push(item);
     else upcoming.push(item);
   }

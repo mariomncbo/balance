@@ -30,7 +30,12 @@ export default function GoalSheet({ id }: { id?: string }) {
           Cargando…
         </p>
       ) : (
-        <GoalForm key={editing?.id ?? "new"} id={id} editing={editing} accounts={accounts.data?.accounts ?? []} />
+        <GoalForm
+          key={editing?.id ?? "new"}
+          id={id}
+          editing={editing}
+          accounts={accounts.data?.accounts ?? []}
+        />
       )}
     </Sheet>
   );
@@ -49,7 +54,9 @@ function GoalForm({
   const { invalidate } = useData();
   // Al editar se rellena con el tiempo que le queda: en meses, o en días si es menos de un mes.
   const initialUnit: TimeUnit = editing?.short && editing.daysLeft ? "day" : "month";
-  const initialDuration = editing ? String(Math.max(1, editing.short && editing.daysLeft ? editing.daysLeft : editing.months)) : "6";
+  const initialDuration = editing
+    ? String(Math.max(1, editing.short && editing.daysLeft ? editing.daysLeft : editing.months))
+    : "6";
   const [name, setName] = useState(editing?.name ?? "");
   const [target, setTarget] = useState(editing ? cents(editing.target) : "");
   const [saved, setSaved] = useState(editing ? cents(editing.saved) : "");

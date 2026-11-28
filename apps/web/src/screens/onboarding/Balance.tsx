@@ -58,8 +58,7 @@ export default function Balance() {
           />
           <button
             type="button"
-            className="b-btn b-btn--sm"
-            style={{ background: "var(--accent-subtle)", color: "var(--accent-text)" }}
+            className="b-btn b-btn--primary b-btn--sm"
             onClick={() => open({ kind: "account", local: true })}
           >
             Prefiero añadirlas una a una

@@ -45,12 +45,12 @@ export default function NewPassword() {
     );
   }
   return (
-    <main className="b-screen" style={{ gap: 20 }}>
-      <div className="stack" style={{ gap: 8, paddingTop: 24 }}>
+    <form className="b-screen" style={{ gap: 20 }} onSubmit={submit} noValidate>
+      <div className="stack" style={{ gap: 8, paddingTop: 44 }}>
         <h1 className="b-h1">Elige tu nueva contraseña</h1>
         <p className="b-lead">Usarás esta contraseña para entrar en Balance.</p>
       </div>
-      <form className="b-tile stack" onSubmit={submit} noValidate>
+      <div className="b-tile stack">
         <Field
           label="Contraseña nueva"
           type="password"
@@ -72,10 +72,13 @@ export default function NewPassword() {
           }}
           error={error}
         />
+      </div>
+      <div className="b-spacer" />
+      <div className="b-actions">
         <button type="submit" className="b-btn b-btn--primary b-btn--block" disabled={busy}>
           {busy ? "Guardando…" : "Guardar contraseña"}
         </button>
-      </form>
-    </main>
+      </div>
+    </form>
   );
 }
