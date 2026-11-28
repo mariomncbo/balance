@@ -4,6 +4,14 @@
 *::after {
   box-sizing: border-box;
 }
+/* Área segura del dispositivo en variables, para poder simularla al probar. */
+:root {
+  --placeholder: color-mix(in srgb, var(--text-secondary) 55%, transparent);
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -14,6 +22,8 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
+  /* iOS evita las líneas huérfanas (una palabra sola al final); esto es lo equivalente. */
+  text-wrap: pretty;
 }
 a {
   color: inherit;
@@ -47,20 +57,20 @@ ul {
 
 /* Colores del logo (siguen el mismo patrón claro / oscuro / sistema que los tokens) */
 :root {
-  --logo-top: #6538e5;
-  --logo-bottom: #2fd39a;
-  --logo-text: #1c1830;
+  --logo-top: #1f3f78;
+  --logo-bottom: #2f7a59;
+  --logo-text: #15181d;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --logo-top: #8f7cff;
-    --logo-bottom: #4fe0aa;
+    --logo-top: #8aa3d1;
+    --logo-bottom: #6fb08f;
     --logo-text: #ffffff;
   }
 }
 :root[data-theme="dark"] {
-  --logo-top: #8f7cff;
-  --logo-bottom: #4fe0aa;
+  --logo-top: #8aa3d1;
+  --logo-bottom: #6fb08f;
   --logo-text: #ffffff;
 }
 .lg-t {
@@ -76,7 +86,7 @@ ul {
 }
 .on-accent {
   --logo-top: #ffffff;
-  --logo-bottom: #6af2bf;
+  --logo-bottom: #ffffff;
   --logo-text: #ffffff;
 }
 
@@ -93,11 +103,23 @@ ul {
   height: auto;
   min-height: 100dvh;
   overflow: visible;
-  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+  padding-top: calc(var(--sat) + 16px);
+  padding-bottom: calc(var(--sab) + 24px);
+}
+/* Como iOS: las acciones quedan fijas abajo, con 8 pt de margen sobre el área segura. */
+.b-screen:has(> .b-actions:last-child) {
+  padding-bottom: 0;
+}
+.b-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 -16px;
+  padding: 8px 16px calc(var(--sab) + 8px);
+  background: var(--bg);
 }
 .b-screen--tabs {
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 120px);
+  padding-bottom: calc(var(--sab) + 120px);
 }
 .screen-center {
   min-height: 100dvh;
@@ -107,31 +129,251 @@ ul {
   text-align: center;
 }
 
-/* Barra y botones de cristal, fijos */
-.nav-fixed {
+/* Navegación como la de iOS: botones de cristal arriba y barra de pestañas flotante abajo */
+.nav-top {
   position: fixed;
   z-index: 20;
+  top: var(--sat);
   left: 50%;
   transform: translateX(-50%);
-  width: min(calc(100% - 32px), 448px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-}
-.top-fixed {
-  position: fixed;
-  z-index: 20;
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(calc(100% - 32px), 448px);
+  width: min(100%, 480px);
+  height: 44px;
+  padding: 0 16px;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   pointer-events: none;
 }
-.top-fixed > * {
+.nav-top > * {
   pointer-events: auto;
+}
+.b-capsule {
+  display: flex;
+  height: 44px;
+  border-radius: var(--radius-full);
+  box-sizing: border-box;
+}
+.b-capsule a {
+  width: 52px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--accent-text);
+  border-radius: var(--radius-full);
+}
+.nav-top .b-glass-btn {
+  color: var(--accent-text);
+}
+.nav-bottom {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 302px;
+  max-width: calc(100% - 32px);
+  bottom: max(8px, calc(var(--sab) - 14px));
+}
+.nav-bottom .b-tabbar {
+  flex: none;
+  width: 100%;
+  height: 62px;
 }
 .b-tab {
   text-decoration: none;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+}
+.b-tab.active {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--accent-text);
+}
+
+/* Título grande de pestaña */
+.large-title {
+  padding-top: 44px;
+  display: flex;
+  flex-direction: column;
+}
+.large-title h1 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 41px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+.large-title p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+
+/* Menú del «+» */
+.menu-layer {
+  align-items: flex-start;
+  justify-content: center;
+}
+.menu-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  background: transparent;
+}
+.b-popmenu {
+  position: absolute;
+  top: calc(var(--sat) + 52px);
+  left: max(16px, calc(50% - 224px));
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 8px;
+  border-radius: 24px;
+  /* Cristal más denso que el de la barra, como el menú nativo: el texto de detrás no se debe leer */
+  background: color-mix(in srgb, var(--surface) 97%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+}
+.b-popmenu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  border-radius: 16px;
+  color: var(--text);
+  font: 500 17px/22px var(--font-sans);
+  cursor: pointer;
+}
+.b-popmenu button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.b-popmenu button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.b-popmenu .b-icon {
+  color: var(--accent-text);
+}
+
+/* Principal */
+.tile-btn {
+  border: 0;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.share-bar {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+.share-bar span {
+  flex: none;
+  min-width: 8px;
+  border-radius: var(--radius-full);
+}
+.acct-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+}
+.week {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.week__bars,
+.week__days {
+  display: flex;
+  gap: 4px;
+}
+.week__bars {
+  height: 60px;
+  align-items: flex-end;
+}
+.week__bars span {
+  flex: 1;
+  border-radius: 5px;
+  background: var(--surface-selected);
+}
+.week__bars span.on {
+  background: var(--accent);
+}
+.week__days span {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  line-height: 13px;
+  color: var(--text-secondary);
+}
+.week__days span.on {
+  font-weight: 800;
+  color: var(--accent-text);
+}
+.ring {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  flex: none;
+}
+.ring svg {
+  overflow: visible;
+  transform: rotate(-90deg);
+  display: block;
+}
+.ring circle {
+  fill: none;
+}
+.ring__track {
+  stroke: var(--surface-selected);
+}
+.ring__fill {
+  stroke: var(--goal);
+  stroke-linecap: round;
+}
+.ring > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.total-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.total-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-secondary);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.total-check.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 /* Hojas modales */
@@ -154,9 +396,10 @@ ul {
   position: relative;
   width: 100%;
   max-width: 480px;
-  max-height: 94dvh;
+  /* Como las hojas de iOS: llegan hasta justo debajo de la barra de estado */
+  height: calc(100dvh - max(var(--sat), 10px));
   overflow-y: auto;
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+  padding-bottom: calc(var(--sab) + 24px);
 }
 @media (prefers-reduced-motion: no-preference) {
   .sheet-panel {
@@ -231,7 +474,7 @@ ul {
   color: var(--text);
 }
 .amount-input::placeholder {
-  color: var(--text-secondary);
+  color: var(--placeholder);
 }
 .b-amount {
   align-items: baseline;
@@ -256,14 +499,6 @@ ul {
   box-shadow: 0 0 0 1px var(--accent-border);
 }
 
-/* Pestaña activa de la barra: react-router añade la clase "active" al enlace */
-.b-tab.active {
-  background: var(--accent-subtle);
-  color: var(--accent-text);
-}
-.b-tab:not(.active) {
-  color: var(--text-secondary);
-}
 .menu-soon {
   margin-left: 8px;
 }
@@ -339,4 +574,408 @@ ul {
 .seg-btn[aria-pressed="true"] {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+/* Altura de línea como SwiftUI: el texto de una sola línea ocupa su altura natural (≈1,196 × tamaño);
+   el interlineado del sistema de diseño (18, 20, 22…) solo se aplica entre las líneas de un párrafo. */
+.b-eyebrow,
+.footnote,
+.subhead,
+.b-title,
+.b-money,
+.b-money--lg,
+.b-big {
+  line-height: 1.196;
+}
+.b-pill {
+  line-height: 1.204;
+}
+.b-big {
+  padding-bottom: 2.2px;
+}
+/* Título grande: sin espaciado extra y pegado a la barra de botones, como el título grande de iOS */
+.large-title {
+  padding-top: 27.7px;
+  margin-bottom: 16.1px;
+}
+/* Sin subtítulo, iOS baja el título (la barra con subtítulo es más alta) */
+.large-title--plain {
+  padding-top: 44px;
+  margin-bottom: 16px;
+}
+.large-title p {
+  margin-top: 1.6px;
+  font-size: 11.5px;
+  line-height: 1.196;
+}
+.large-title h1 {
+  line-height: 34px;
+  letter-spacing: 0;
+}
+
+/* Listas: separador con sangría a la izquierda (como BRowDivider de iOS) */
+.b-list > li + li::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin-left: 68px;
+  background: var(--separator);
+}
+.b-row .b-sub {
+  line-height: 1.196;
+}
+.b-row--button {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: 60px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.fixed-sub {
+  /* Hasta 2 líneas: la primera con altura natural y 18 pt entre líneas, como SwiftUI (13 pt, interlineado 18) */
+  margin: -1.225px 0;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+.fixed-sub.is-warning {
+  color: var(--warning);
+  font-weight: 700;
+}
+.sec-title {
+  margin: 0;
+  padding-left: 4px;
+}
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: 700 13px/1.196 var(--font-sans);
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+/* Ficha azul de gastos fijos */
+.fixed-hero {
+  padding: 18px;
+  gap: 10px;
+}
+.fixed-hero__amount {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.fixed-hero__amount .subhead {
+  font-weight: 600;
+  opacity: 0.85;
+}
+.fixed-hero__bar {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--accent-hover);
+  overflow: hidden;
+}
+.fixed-hero__bar span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--on-accent);
+}
+.fixed-hero__foot {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  gap: 8px;
+}
+
+/* Buscador y periodo */
+.search-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+.search-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: 400 17px/1.2 var(--font-sans);
+  color: var(--text);
+}
+.search-field input::placeholder {
+  color: var(--text-secondary);
+}
+.search-field:focus-within {
+  box-shadow: 0 0 0 2px var(--accent-border);
+}
+/* Segmentado como BSegmented de iOS: pastilla azul sobre fondo de ficha */
+.b-seg {
+  display: flex;
+  padding: 3px;
+  background: var(--surface);
+  border-radius: var(--radius-full);
+}
+.b-seg button {
+  flex: 1;
+  min-height: 38px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--text-secondary);
+  font: 600 15px/1.196 var(--font-sans);
+  cursor: pointer;
+}
+.b-seg button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Fichas pequeñas con scroll horizontal (resumen de categorías) */
+.mini-tiles {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -16px;
+  padding: 0 16px;
+}
+.mini-tiles::-webkit-scrollbar {
+  display: none;
+}
+.mini-tile {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+button.mini-tile {
+  cursor: pointer;
+}
+.mini-tile .footnote {
+  color: var(--text-secondary);
+}
+.mini-tile.is-selected {
+  box-shadow: inset 0 0 0 2px var(--accent-border);
+}
+
+/* Metas */
+.b-btn--soft {
+  background: var(--accent-subtle);
+  color: var(--accent-text);
+}
+.b-btn--soft:hover {
+  background: var(--surface-selected);
+}
+.danger-link {
+  color: var(--expense);
+  width: 100%;
+}
+.goal-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.goal-ring {
+  align-items: flex-start;
+}
+.goal-ring .b-pill {
+  max-width: 100%;
+  align-items: flex-start;
+  text-align: left;
+}
+.goal-ring .b-pill .b-icon {
+  margin-top: 2px;
+  flex: none;
+}
+.goal-wide__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.goal-wide__amount {
+  white-space: nowrap;
+}
+.goal-wide__amount b {
+  line-height: 1.196;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+.goal-wide__amount span {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.goal-create {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  min-height: 60px;
+  color: var(--accent-text);
+  font-size: 17px;
+  font-weight: 700;
+}
+.goal-detail__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.goal-detail__saved {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.196;
+}
+.contribution-row .b-btn--sm {
+  min-height: 40px;
+}
+.tile-money {
+  padding: 14px;
+  gap: 2px;
+  cursor: text;
+  box-shadow: inset 0 0 0 1.5px transparent;
+}
+.tile-money:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--accent-border);
+}
+.tile-money.has-error {
+  box-shadow: inset 0 0 0 1.5px var(--expense);
+}
+.tile-money__row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.tile-money__row input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  padding: 0;
+  font: 800 24px/1.196 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.tile-money__row input::placeholder {
+  color: var(--text-secondary);
+}
+.tile-money__row > span {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.duration-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.duration-field__row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.duration-field__num {
+  width: 72px;
+  min-height: 46px;
+  padding: 0;
+  text-align: center;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 17px/1.196 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.duration-field__num:focus {
+  outline: 0;
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 0.5px var(--accent-border);
+}
+.duration-field__num.has-error {
+  border-color: var(--expense);
+}
+
+/* Marcadores de campo más claros, como en iOS */
+.b-input::placeholder,
+.tile-money__row input::placeholder,
+.search-field input::placeholder {
+  color: var(--placeholder);
+}
+/* Selector con el aspecto de iOS: texto y chevrones arriba/abajo juntos; el <select> real va encima, invisible */
+.select-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font: 400 17px/1.196 var(--font-sans);
+  color: var(--text);
+}
+.select-face .b-icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+.select-face:focus-within {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 0.5px var(--accent-border);
+}
+.select-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.b-amount--sm {
+  font-size: 34px;
+  line-height: 1.196;
+}
+
+/* Hojas: el asa de arrastre flota (no ocupa sitio) y la cabecera queda a 16 pt del borde, como en iOS */
+.b-sheet {
+  position: relative;
+  padding-top: 14.5px;
+}
+.b-sheet__grabber {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.sheet-panel:focus {
+  outline: none;
 }

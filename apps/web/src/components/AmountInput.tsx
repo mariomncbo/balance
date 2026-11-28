@@ -5,7 +5,7 @@ interface Props {
   value: string;
   onChange: (value: string) => void;
   tone?: "default" | "income";
-  size?: "md" | "lg";
+  size?: "sm" | "md" | "lg";
   autoFocus?: boolean;
   error?: string | null;
 }
@@ -26,7 +26,10 @@ export function AmountInput({
       <label className="b-eyebrow" htmlFor={id}>
         {label}
       </label>
-      <div className="b-amount" style={size === "lg" ? { fontSize: 48, lineHeight: "52px" } : undefined}>
+      <div
+        className={`b-amount${size === "sm" ? " b-amount--sm" : ""}`}
+        style={size === "lg" ? { fontSize: 48, lineHeight: "52px" } : undefined}
+      >
         <input
           id={id}
           className="amount-input"

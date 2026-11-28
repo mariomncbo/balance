@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { fixturesOn } from "../lib/fixtures";
 import { hasPin } from "./pin";
 
 // Se vuelve a pedir el código si la app estuvo en segundo plano más de este tiempo.
@@ -21,7 +22,7 @@ interface LockValue {
 const Ctx = createContext<LockValue | null>(null);
 
 export function LockProvider({ children }: { children: ReactNode }) {
-  const [locked, setLocked] = useState<boolean>(() => hasPin());
+  const [locked, setLocked] = useState<boolean>(() => !(import.meta.env.DEV && fixturesOn) && hasPin());
   const hiddenAt = useRef<number | null>(null);
 
   useEffect(() => {

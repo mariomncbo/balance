@@ -35,6 +35,13 @@ export interface Transaction {
   source: Source;
   note?: string;
   recurringId?: string;
+  /** Mitad de una transferencia entre cuentas (aportación a una meta): no es gasto ni ingreso. */
+  transfer?: TransferInfo;
+}
+export interface TransferInfo {
+  id: string;
+  goalId?: string;
+  contributionId?: string;
 }
 
 export interface CategoryShare {
@@ -67,7 +74,26 @@ export interface GoalPlan {
   progress: number;
   behind: boolean;
   done: boolean;
+  /** Cuenta donde se guarda el dinero de la meta (destino por defecto de las aportaciones). */
+  accountId?: string | null;
+  /** De la más reciente a la más antigua. */
+  contributions?: Contribution[];
+  /** Queda menos de un mes: `monthly` es el total que falta, no una cuota al mes. */
+  short?: boolean;
+  daysLeft?: number;
 }
+export interface Contribution {
+  id: string;
+  date: string;
+  amount: Cents;
+  transferId?: string;
+}
+export interface GoalPreview {
+  deadline: string;
+  monthly: Cents;
+  short?: boolean;
+}
+export type TimeUnit = "day" | "week" | "month" | "year";
 export interface Goals {
   goals: GoalPlan[];
   monthlyTotal: Cents;
@@ -83,7 +109,7 @@ export interface Recurring {
   category: Category;
   accountId: string | null;
   day: number;
-  frequency: { unit: "month" | "year"; every: number };
+  frequency: { unit: TimeUnit; every: number };
   startDate: string;
   loan?: { pending: Cents; endMonth?: string; principal?: Cents };
   nextDate: string | null;

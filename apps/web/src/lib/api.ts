@@ -1,4 +1,5 @@
 import { FunctionsFetchError, FunctionsHttpError, FunctionsRelayError } from "@supabase/supabase-js";
+import { fixtureData, fixturesOn } from "./fixtures";
 import { supabase } from "./supabase";
 
 export class ApiError extends Error {
@@ -33,6 +34,7 @@ async function invoke<T>(fn: "api" | "auth", body: unknown): Promise<T> {
 
 /** Llama a una acción de la Edge Function `api` (requiere sesión). */
 export async function api<T>(action: string, params: Record<string, unknown> = {}): Promise<T> {
+  if (import.meta.env.DEV && fixturesOn) return fixtureData(action, params) as T;
   const res = await invoke<{ data: T }>("api", { action, params });
   return res.data;
 }

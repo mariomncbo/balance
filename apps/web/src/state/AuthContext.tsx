@@ -1,5 +1,6 @@
 import type { Session } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { fixturesOn } from "../lib/fixtures";
 import { supabase } from "../lib/supabase";
 
 interface AuthValue {
@@ -12,10 +13,13 @@ interface AuthValue {
 const Ctx = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [ready, setReady] = useState(false);
+  // En el modo de ejemplo (solo desarrollo) hay una sesión falsa y no se llama a Supabase.
+  const demo = import.meta.env.DEV && fixturesOn;
+  const [session, setSession] = useState<Session | null>(demo ? ({ user: { id: "demo" } } as Session) : null);
+  const [ready, setReady] = useState(demo);
 
   useEffect(() => {
+    if (demo) return;
     let alive = true;
     void supabase.auth.getSession().then(({ data }) => {
       if (!alive) return;
@@ -27,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       alive = false;
       data.subscription.unsubscribe();
     };
-  }, []);
+  }, [demo]);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();

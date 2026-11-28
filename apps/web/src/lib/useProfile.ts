@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fixtureProfile, fixturesOn } from "./fixtures";
 import { supabase } from "./supabase";
 
 export interface Profile {
@@ -6,7 +7,7 @@ export interface Profile {
   username: string;
   email: string;
 }
-let cache: Profile | null = null;
+let cache: Profile | null = import.meta.env.DEV && fixturesOn ? fixtureProfile : null;
 
 /** Perfil del usuario (nombre, usuario y correo: lo único que no va cifrado). Se pide una vez. */
 export function useProfile(): Profile | null {

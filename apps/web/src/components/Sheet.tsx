@@ -23,8 +23,8 @@ export function Sheet({ title, onClose, children, leading, trailing }: Props) {
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
-    const first = panel.current?.querySelector<HTMLElement>("input, textarea, select");
-    (first ?? panel.current?.querySelector<HTMLElement>(FOCUSABLE))?.focus();
+    // El foco entra en la hoja sin caer en un campo (en iOS no se abre el teclado al abrirla).
+    panel.current?.focus();
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -63,6 +63,7 @@ export function Sheet({ title, onClose, children, leading, trailing }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        tabIndex={-1}
       >
         <div className="b-sheet__grabber" />
         <div className="b-sheet__head">

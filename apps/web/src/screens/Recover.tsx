@@ -18,7 +18,7 @@ export default function Recover() {
     setError(null);
     // Siempre se enseña la misma confirmación: no se revela si el correo tiene cuenta.
     const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: `${location.origin}/nueva-contrasena`,
+      redirectTo: `${location.origin}${import.meta.env.BASE_URL}nueva-contrasena`,
     });
     setBusy(false);
     if (err && err.status !== 400 && err.status !== 422)

@@ -8,45 +8,46 @@ const TABS: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: "/metas", label: "Metas", icon: "target" },
 ];
 
-/** Marco de las tres pestañas: botones de cristal arriba a la derecha y barra de cristal abajo. */
+/**
+ * Marco de las tres pestañas, como en iOS: arriba el «+» (menú) a la izquierda y la cápsula con Asistente y
+ * Ajustes a la derecha; abajo la barra de cristal centrada con las tres pestañas.
+ */
 export function TabLayout() {
   const { open } = useSheet();
   return (
     <>
-      <div className="top-fixed">
-        <div className="b-topbar">
-          <NavLink to="/chat" className="b-glass-btn b-glass" aria-label="Asistente de IA">
-            <Icon name="spark" />
+      <div className="nav-top">
+        <button
+          type="button"
+          className="b-glass-btn b-glass"
+          aria-label="Añadir movimiento"
+          aria-haspopup="menu"
+          onClick={() => open({ kind: "menu" })}
+        >
+          <Icon name="plus" size={22} />
+        </button>
+        <div className="b-capsule b-glass">
+          <NavLink to="/chat" aria-label="Asistente de IA">
+            <Icon name="spark" size={22} />
           </NavLink>
-          <NavLink to="/ajustes" className="b-glass-btn b-glass" aria-label="Ajustes">
-            <Icon name="settings" />
+          <NavLink to="/ajustes" aria-label="Ajustes">
+            <Icon name="settings" size={22} />
           </NavLink>
         </div>
       </div>
       <Outlet />
-      <nav className="nav-fixed" aria-label="Principal">
-        <div className="b-navbar">
-          <div className="b-tabbar b-glass">
-            {TABS.map((t) => (
-              <NavLink key={t.to} to={t.to} end={t.end} className="b-tab" aria-label={t.label}>
-                {({ isActive }) => (
-                  <span style={{ display: "contents" }} aria-current={isActive ? "page" : undefined}>
-                    <Icon name={t.icon} />
-                    {t.label}
-                  </span>
-                )}
-              </NavLink>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="b-glass-btn b-glass-btn--lg b-glass"
-            aria-label="Añadir movimiento"
-            aria-haspopup="dialog"
-            onClick={() => open({ kind: "menu" })}
-          >
-            <Icon name="plus" />
-          </button>
+      <nav className="nav-bottom" aria-label="Principal">
+        <div className="b-tabbar b-glass">
+          {TABS.map((t) => (
+            <NavLink key={t.to} to={t.to} end={t.end} className="b-tab" aria-label={t.label}>
+              {({ isActive }) => (
+                <span style={{ display: "contents" }} aria-current={isActive ? "page" : undefined}>
+                  <Icon name={t.icon} size={26} />
+                  {t.label}
+                </span>
+              )}
+            </NavLink>
+          ))}
         </div>
       </nav>
     </>

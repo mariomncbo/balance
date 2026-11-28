@@ -9,7 +9,9 @@ export type SheetState =
   | { kind: "movement"; mode?: "mano" | "ia" | "escaneo"; id?: string }
   | { kind: "recurring"; id?: string }
   | { kind: "goal"; id?: string }
+  | { kind: "goalDetail"; id: string }
   | { kind: "menu" }
+  | { kind: "total" }
   | null;
 
 interface SheetValue {

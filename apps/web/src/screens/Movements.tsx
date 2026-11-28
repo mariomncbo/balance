@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { EmptyState, ErrorState, LoadingTiles } from "../components/States";
+import { FixedRow } from "../components/FixedRow";
 import { Icon } from "../components/Icon";
+import { LargeTitle } from "../components/LargeTitle";
 import { TransactionRow } from "../components/TransactionRow";
 import { CATEGORY_LABEL } from "../lib/categories";
-import { dayLabel, groupByDay, monthName, todayMadrid } from "../lib/dates";
+import { dayLabel, groupByDay, monthName, shortDate, todayMadrid } from "../lib/dates";
+import { buildFixedMonth, incomeLabel, laterLabel, whenLabel, type FixedMonth } from "../lib/fixedMonth";
 import { formatEuro } from "../lib/money";
 import type { Category, MonthSummary, Recurring, Transaction } from "../lib/types";
 import { useApi } from "../lib/useApi";
@@ -16,101 +19,212 @@ const PERIODS: { id: Period; label: string }[] = [
   { id: "week", label: "Sem." },
   { id: "month", label: "Mes" },
 ];
+type TxList = { items: Transaction[]; summary: MonthSummary };
 
-function FixedTag({ r, onOpen }: { r: Recurring; onOpen: () => void }) {
-  const kind = r.kind === "income" ? "income" : r.kind === "loan" ? "loan" : "expense";
-  const amount = formatEuro(r.kind === "income" ? r.amount : -r.amount, {
-    signed: true,
-    round: r.amount % 100 === 0,
-  });
-  const meta =
-    r.kind === "loan" && r.loan
-      ? `Día ${r.day} · quedan ${formatEuro(r.loan.pending, { round: true })}`
-      : `Día ${r.day} · ${r.frequency.unit === "year" ? "anual" : "mensual"}`;
+const roundIf = (c: number) => c % 100 === 0;
+
+/** Ficha azul: cuánto llevas pagado de los gastos fijos del mes. */
+function FixedHero({ fm }: { fm: FixedMonth }) {
   return (
-    <button
-      type="button"
-      className={`b-tag b-tag--${kind}`}
-      style={{ border: 0, textAlign: "left" }}
-      onClick={onOpen}
-      aria-label={`${r.concept}, ${amount}. Editar`}
-    >
-      <span className="b-tag__top">
-        <span className="b-tag__name">{r.concept}</span>
-        <span className="b-num">{amount}</span>
-      </span>
-      <span className="b-tag__meta">{meta}</span>
-      {r.kind === "loan" && r.progress !== null && (
-        <span
-          className="b-progress b-progress--loan"
-          style={{ height: 6, marginTop: 4 }}
-          role="progressbar"
-          aria-label="Amortizado"
-          aria-valuenow={r.progress}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <span className="b-progress__fill" style={{ display: "block", width: `${r.progress}%` }} />
-        </span>
+    <div className="b-tile b-tile--accent fixed-hero">
+      <div className="row-between" style={{ alignItems: "baseline" }}>
+        <span className="b-eyebrow">Gastos fijos de {monthName(fm.month).toLowerCase()}</span>
+        {fm.expenseCount > 0 && (
+          <span className="footnote" style={{ fontWeight: 700 }}>
+            {fm.paidCount} de {fm.expenseCount} pagados
+          </span>
+        )}
+      </div>
+      {fm.expenseCount > 0 && (
+        <>
+          <div className="fixed-hero__amount">
+            <span className="b-big">{formatEuro(fm.paidTotal)}</span>
+            <span className="subhead">de {formatEuro(fm.monthTotal)} al mes</span>
+          </div>
+          <div className="fixed-hero__bar" aria-hidden="true">
+            <span style={{ width: `${fm.progress}%` }} />
+          </div>
+        </>
       )}
-    </button>
+      <div className="row-between footnote fixed-hero__foot">
+        <span>
+          {fm.pending.length > 0
+            ? `Quedan ${formatEuro(fm.pendingTotal)} por pagar`
+            : fm.nextAfterMonth
+              ? `Todo pagado. Próximo: ${fm.nextAfterMonth.fixed.concept}, el ${shortDate(fm.nextAfterMonth.date)}`
+              : ""}
+        </span>
+        {fm.freeAfterFixed !== null && <span>Libre tras fijos: {formatEuro(fm.freeAfterFixed, { round: true })}</span>}
+      </div>
+    </div>
+  );
+}
+
+function FixedSection({ fixed, month, today }: { fixed: Recurring[]; month: Transaction[]; today: string }) {
+  const { open } = useSheet();
+  const fm = buildFixedMonth(fixed, month, today);
+  if (fm.isEmpty) {
+    return (
+      <div className="b-tile b-tile--soft" style={{ padding: 18, gap: 10 }}>
+        <span className="b-eyebrow" style={{ color: "var(--accent-text)" }}>
+          Gastos fijos
+        </span>
+        <p className="subhead" style={{ margin: 0 }}>
+          Tu sueldo, el alquiler, las suscripciones… Añádelos y se apuntarán solos cada mes.
+        </p>
+        <button
+          type="button"
+          className="b-btn b-btn--primary"
+          style={{ alignSelf: "flex-start" }}
+          onClick={() => open({ kind: "recurring" })}
+        >
+          Añadir fijo
+        </button>
+      </div>
+    );
+  }
+  return (
+    <>
+      {(fm.expenseCount > 0 || fm.nextAfterMonth) && <FixedHero fm={fm} />}
+      <section className="stack" style={{ gap: 8 }} aria-labelledby="pagos-fijos">
+        <div className="row-between">
+          <h2 className="b-eyebrow sec-title" id="pagos-fijos">
+            Pagos fijos
+          </h2>
+          <button type="button" className="link-btn" onClick={() => open({ kind: "recurring" })}>
+            + Añadir fijo
+          </button>
+        </div>
+        {(fm.pending.length > 0 || fm.later.length > 0) && (
+          <ul className="b-list">
+            {fm.pending.map((p) => (
+              <li key={p.fixed.id}>
+                <FixedRow
+                  r={p.fixed}
+                  subtitle={whenLabel(p)}
+                  highlight
+                  onOpen={() => open({ kind: "recurring", id: p.fixed.id })}
+                />
+              </li>
+            ))}
+            {fm.later.map((r) => (
+              <li key={r.id}>
+                <FixedRow r={r} subtitle={laterLabel(r)} onOpen={() => open({ kind: "recurring", id: r.id })} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {fm.incomes.length > 0 && (
+        <section className="stack" style={{ gap: 8 }} aria-labelledby="ingresos-fijos">
+          <div className="row-between">
+            <h2 className="b-eyebrow sec-title" id="ingresos-fijos">
+              Ingresos fijos
+            </h2>
+            {fm.monthlyIncome > 0 && (
+              <span className="footnote b-num" style={{ color: "var(--income)", fontWeight: 700 }}>
+                {formatEuro(fm.monthlyIncome, { signed: true, round: roundIf(fm.monthlyIncome) })}/mes
+              </span>
+            )}
+          </div>
+          <ul className="b-list">
+            {fm.incomes.map((i) => (
+              <li key={i.fixed.id}>
+                <FixedRow
+                  r={i.fixed}
+                  subtitle={incomeLabel(i)}
+                  onOpen={() => open({ kind: "recurring", id: i.fixed.id })}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+/** Fila de fichas pequeñas: lo gastado y las categorías principales (pulsar una filtra la lista). */
+function Summary({
+  s,
+  category,
+  onCategory,
+}: {
+  s: MonthSummary;
+  category: Category | null;
+  onCategory: (c: Category | null) => void;
+}) {
+  return (
+    <div className="mini-tiles">
+      <div className="mini-tile">
+        <span className="footnote">Gastado</span>
+        <span className="b-money" style={{ fontSize: 15 }}>
+          {formatEuro(-s.expense)}
+        </span>
+      </div>
+      {s.byCategory.map((c) => (
+        <button
+          key={c.category}
+          type="button"
+          className={`mini-tile${category === c.category ? " is-selected" : ""}`}
+          aria-pressed={category === c.category}
+          aria-label={`Filtrar por ${c.label}: ${formatEuro(-c.amount)}, ${c.share} %`}
+          onClick={() => onCategory(category === c.category ? null : c.category)}
+        >
+          <span className="footnote">
+            {c.label} · {c.share} %
+          </span>
+          <span className="b-money" style={{ fontSize: 15 }}>
+            {formatEuro(-c.amount)}
+          </span>
+        </button>
+      ))}
+    </div>
   );
 }
 
 export default function Movements() {
-  const { open } = useSheet();
   const today = todayMadrid();
   const [period, setPeriod] = useState<Period>("month");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | null>(null);
   const q = useDebounced(query.trim());
-  const list = useApi<{ items: Transaction[]; summary: MonthSummary }>("transactions.list", {
+  const list = useApi<TxList>("transactions.list", {
     period,
     ...(q ? { query: q } : {}),
     ...(category ? { category } : {}),
   });
   const fixed = useApi<Recurring[]>("recurring.list");
+  // El mes entero sin filtros: de aquí sale qué fijos ya se han pagado.
+  const month = useApi<TxList>("transactions.list", { period: "month" });
   const data = list.data;
   const filtering = Boolean(q || category);
-  const summary = data?.summary;
 
   return (
     <main className="b-screen b-screen--tabs" style={{ gap: 12 }}>
-      <div style={{ minHeight: 44, display: "flex", alignItems: "center", paddingRight: 104 }}>
-        <h1 className="b-h1" style={{ fontSize: 24, lineHeight: "28px" }}>
-          Movimientos
-        </h1>
-      </div>
+      <LargeTitle title="Movimientos" />
 
-      <div style={{ display: "flex", gap: 8 }}>
-        <label style={{ position: "relative", flexGrow: 1 }}>
+      {fixed.data ? (
+        <FixedSection fixed={fixed.data} month={month.data?.items ?? []} today={today} />
+      ) : (
+        fixed.loading && <LoadingTiles />
+      )}
+
+      <div className="search-row">
+        <label className="search-field">
           <span className="visually-hidden">Buscar movimientos</span>
-          <span style={{ position: "absolute", left: 14, top: 12, color: "var(--text-secondary)" }}>
-            <Icon name="search" size={20} />
-          </span>
+          <Icon name="search" size={20} />
           <input
-            className="b-input"
             type="search"
             placeholder="Buscar"
+            enterKeyHint="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            style={{ minHeight: 46, paddingLeft: 42, borderRadius: 999, borderColor: "transparent" }}
           />
         </label>
-        <div
-          className="b-seg"
-          role="group"
-          aria-label="Periodo"
-          style={{ flex: "none", width: 168, padding: 3 }}
-        >
+        <div className="b-seg" role="group" aria-label="Periodo" style={{ width: 168 }}>
           {PERIODS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-pressed={period === p.id}
-              style={{ minHeight: 38 }}
-              onClick={() => setPeriod(p.id)}
-            >
+            <button key={p.id} type="button" aria-pressed={period === p.id} onClick={() => setPeriod(p.id)}>
               {p.label}
             </button>
           ))}
@@ -120,90 +234,7 @@ export default function Movements() {
       {list.loading && !data && <LoadingTiles />}
       {list.error && !data && <ErrorState error={list.error} onRetry={list.reload} />}
 
-      {summary && (
-        <div className="b-grid">
-          <div
-            className="b-tile b-span2"
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-              padding: "14px 16px",
-            }}
-          >
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <span className="b-eyebrow">Gastado en {monthName(summary.month).toLowerCase()}</span>
-              <span className="b-big" style={{ fontSize: 26, lineHeight: "30px" }}>
-                {formatEuro(-summary.expense)}
-              </span>
-            </div>
-            {summary.vsPrevious !== null && summary.vsPrevious !== 0 && (
-              <span className={`b-pill ${summary.vsPrevious > 0 ? "b-pill--income" : "b-pill--expense"}`}>
-                {formatEuro(Math.abs(summary.vsPrevious), { round: true })}{" "}
-                {summary.vsPrevious > 0 ? "menos" : "más"}
-              </span>
-            )}
-          </div>
-          {summary.byCategory.slice(0, 4).map((c) => (
-            <button
-              key={c.category}
-              type="button"
-              className="b-tile"
-              aria-pressed={category === c.category}
-              aria-label={`Filtrar por ${c.label}: ${formatEuro(-c.amount)}, ${c.share} %`}
-              style={{
-                border: 0,
-                textAlign: "left",
-                gap: 6,
-                padding: "12px 14px",
-                outline: category === c.category ? "2px solid var(--accent-border)" : undefined,
-                outlineOffset: -2,
-              }}
-              onClick={() => setCategory(category === c.category ? null : c.category)}
-            >
-              <span className="row-between" style={{ width: "100%" }}>
-                <span className="subhead" style={{ fontWeight: 700 }}>
-                  {c.label}
-                </span>
-                <span className="footnote" style={{ color: "var(--text-secondary)" }}>
-                  {c.share} %
-                </span>
-              </span>
-              <span className="b-money">{formatEuro(-c.amount)}</span>
-              <span className="b-progress b-progress--loan" style={{ height: 6, width: "100%" }}>
-                <span className="b-progress__fill" style={{ display: "block", width: `${c.share}%` }} />
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      <section className="stack" style={{ gap: 8 }} aria-labelledby="fijos">
-        <div className="row-between">
-          <h2 className="b-eyebrow" id="fijos" style={{ paddingLeft: 4 }}>
-            Fijos
-          </h2>
-          <button
-            type="button"
-            className="footnote"
-            style={{ color: "var(--accent-text)", fontWeight: 700, background: "none", border: 0 }}
-            onClick={() => open({ kind: "recurring" })}
-          >
-            Añadir
-          </button>
-        </div>
-        {fixed.data && fixed.data.length > 0 ? (
-          <div className="b-tags">
-            {fixed.data.map((r) => (
-              <FixedTag key={r.id} r={r} onOpen={() => open({ kind: "recurring", id: r.id })} />
-            ))}
-          </div>
-        ) : (
-          !fixed.loading && (
-            <p className="b-sub">Tu sueldo, el alquiler, las suscripciones… Añádelos y se apuntarán solos.</p>
-          )
-        )}
-      </section>
+      {data?.summary && <Summary s={data.summary} category={category} onCategory={setCategory} />}
 
       {data &&
         data.items.length === 0 &&
@@ -229,16 +260,14 @@ export default function Movements() {
           <EmptyState
             icon="moves"
             title="Todavía no hay movimientos"
-            text="Añade el primero con el botón + de abajo."
+            text="Añade el primero con el botón + de arriba."
           />
         ))}
 
       {data &&
         groupByDay(data.items).map((g) => (
           <section key={g.date} className="stack" style={{ gap: 8 }} aria-label={dayLabel(g.date, today)}>
-            <span className="b-eyebrow" style={{ paddingLeft: 4 }}>
-              {dayLabel(g.date, today)}
-            </span>
+            <span className="b-eyebrow sec-title">{dayLabel(g.date, today)}</span>
             <ul className="b-list">
               {g.items.map((t) => (
                 <li key={t.id}>

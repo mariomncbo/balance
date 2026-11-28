@@ -8,9 +8,9 @@ function themed(svg: string, width: number): string {
       const [, , w = "100", h = "100"] = vb.split(" ");
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${width}" height="${(width * Number(h)) / Number(w)}" aria-hidden="true">`;
     })
-    .replace('fill="#6538e5" stroke="#6538e5"', 'class="lg-t"')
-    .replace('fill="#2fd39a" stroke="#2fd39a"', 'class="lg-b"')
-    .replace('fill="#1c1830"', 'class="lg-w"');
+    .replace('fill="#1f3f78" stroke="#1f3f78"', 'class="lg-t"')
+    .replace('fill="#2f7a59" stroke="#2f7a59"', 'class="lg-b"')
+    .replace('fill="#15181d"', 'class="lg-w"');
 }
 
 export function LogoSymbol({ size = 40 }: { size?: number }) {
