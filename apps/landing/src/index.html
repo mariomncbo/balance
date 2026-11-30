@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!--HEAD:Balance · Haz que te cuadren las cuentas|Balance junta tus cuentas en un saldo, te enseña adónde va cada euro y calcula cuánto apartar al mes para tus metas. En el navegador y en el iPhone.|-->
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Balance","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"es","url":"https://getbalance.netlify.app/","description":"App de finanzas personales: saldo de todas tus cuentas, movimientos y gastos fijos, metas de ahorro con cuota mensual y un asistente que responde con tus datos."}</script>
+</head>
+<body>
+<!--HEADER-->
+<main id="main">
+
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="hero__stage">
+      <h1 class="coin" id="hero-h" data-coin="hero">
+        <span class="half half--t" data-half="t"><!--COIN-T--><span class="t">Haz que te <br class="mbr">cuadren</span></span>
+        <span class="sr"> </span>
+        <span class="half half--b" data-half="b"><!--COIN-B--><span class="t">las cuentas.</span></span>
+      </h1>
+      <div class="wrap hero__foot">
+        <p class="hero__lead"><strong>Balance</strong> junta tus cuentas en un saldo, te enseña adónde va cada euro y te dice cuánto apartar para lo que quieres.</p>
+        <div class="hero__cta">
+          <a class="btn" href="/app/">Abrir Balance <svg class="arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <span class="hero__note">En el navegador. Sin conectar tu banco.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="tienes" aria-labelledby="tienes-h">
+    <div class="wrap grid">
+      <div class="have__head">
+        <h2 class="d h2" id="tienes-h">Arriba, todo lo que tienes.</h2>
+        <p class="lead">Apunta tus cuentas, tarjetas y el efectivo de la cartera. Balance los suma en un solo saldo y te enseña cuánto hay en cada sitio.</p>
+      </div>
+      <figure class="shot have__shot" data-drift="-1">
+        <span class="disc disc--t" data-disc="-1" aria-hidden="true"><span class="disc__in"><!--COIN-T--></span></span>
+        <img src="screens/home.webp" width="900" height="1957" loading="lazy" decoding="async" alt="Pantalla Principal de Balance: saldo total de 12.588,35 euros repartido entre BBVA, Cuenta naranja y efectivo.">
+        <figcaption>Pantalla Principal, con las cuentas de Lucía.</figcaption>
+      </figure>
+      <div class="have__data">
+        <p class="d big num" aria-label="12.588,35 euros"><span data-count="12588">12.588</span><span class="c">,35&nbsp;€</span></p>
+        <p class="big__cap">Saldo total de Lucía hoy</p>
+        <ul class="rows">
+          <li class="row" data-cuadra><span class="row__k">BBVA<small>Cuenta corriente</small></span><span class="row__v num">7.574&nbsp;€</span></li>
+          <li class="row" data-cuadra><span class="row__k">Cuenta naranja<small>Ahorro</small></span><span class="row__v num">4.894&nbsp;€</span></li>
+          <li class="row" data-cuadra><span class="row__k">Efectivo<small>En la cartera</small></span><span class="row__v num">120&nbsp;€</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="va" aria-labelledby="va-h">
+    <div class="wrap grid">
+      <figure class="shot goes__shot" data-drift="1">
+        <span class="disc disc--b" data-disc="1" aria-hidden="true"><span class="disc__in"><!--COIN-B--></span></span>
+        <img src="screens/movements.webp" width="900" height="1957" loading="lazy" decoding="async" alt="Pantalla Movimientos de Balance con la nómina, la hipoteca y otros gastos fijos de Lucía, y lo que le queda libre tras los fijos.">
+        <figcaption>Movimientos: fijos, préstamos y gastos del día a día en una lista.</figcaption>
+      </figure>
+      <div class="goes__head">
+        <h2 class="d h2" id="va-h">Abajo, adónde va cada euro.</h2>
+        <p class="lead">Ingresos fijos, gastos fijos y préstamos viven juntos. Balance resta lo que ya está comprometido y te enseña lo que de verdad te queda para el mes.</p>
+      </div>
+      <div class="goes__list">
+        <ul class="rows">
+          <li class="row" data-cuadra><span class="row__k">Nómina<small>Ingreso fijo</small></span><span class="row__v num pos">+1.850,00&nbsp;€</span></li>
+          <li class="row" data-cuadra><span class="row__k">Hipoteca<small>Préstamo, con lo que queda por pagar</small></span><span class="row__v num">−640,00&nbsp;€</span></li>
+          <li class="row" data-cuadra><span class="row__k">Netflix<small>Gasto fijo</small></span><span class="row__v num">−12,99&nbsp;€</span></li>
+          <li class="row row--sum" data-cuadra><span class="row__k">Libre tras fijos</span><span class="row__v num pos">1.147&nbsp;€</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec goal" aria-labelledby="meta-h">
+    <div class="wrap grid">
+      <h2 class="goal__text" id="meta-h">Lucía quiere ir a Japón. Le hacen falta <span class="num">3.000&nbsp;€</span>, ya tiene <span class="num num--n">900&nbsp;€</span> y quedan <span class="num num--n">4&nbsp;meses</span>. Balance hace la cuenta: <span class="num">525&nbsp;€ al mes</span>.</h2>
+      <p class="goal__meta lead muted">Pon un objetivo, un importe y una fecha. Si un mes apartas menos, la cuota de los siguientes se ajusta sola.</p>
+      <figure class="shot goal__shot" data-drift="-1">
+        <span class="disc disc--t" data-disc="-1" aria-hidden="true"><span class="disc__in"><!--COIN-T--></span></span>
+        <img src="screens/goals.webp" width="900" height="1957" loading="lazy" decoding="async" alt="Pantalla Metas de Balance con el viaje a Japón: 900 de 3.000 euros ahorrados y 525 euros al mes durante 4 meses.">
+        <figcaption>Metas, con el viaje a Japón en marcha.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="apunta-h">
+    <div class="wrap grid">
+      <div class="log__head">
+        <h2 class="d h2" id="apunta-h">Apuntar no debería ser un trabajo.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step" data-cuadra><span class="step__n" aria-hidden="true">1</span><div><h3>Pagas con una tarjeta de Wallet</h3><p>En el iPhone, como siempre. No hace falta abrir nada.</p></div></li>
+        <li class="step" data-cuadra><span class="step__n" aria-hidden="true">2</span><div><h3>El Atajo avisa a Balance</h3><p>La automatización «Transacción» de Atajos envía el importe y el comercio, con una clave que es solo tuya.</p></div></li>
+        <li class="step" data-cuadra><span class="step__n" aria-hidden="true">3</span><div><h3>El gasto ya está en Movimientos</h3><p>Listo para revisar, sin teclear un solo número.</p></div></li>
+      </ol>
+      <p class="log__ticket lead">¿Te dieron el ticket en papel? Hazle una foto y la IA lee el comercio, la fecha y el total. Tú solo confirmas.</p>
+      <figure class="shot log__shot" data-drift="1">
+        <span class="disc disc--b" data-disc="1" aria-hidden="true"><span class="disc__in"><!--COIN-B--></span></span>
+        <img src="screens/scanned.webp" width="900" height="1957" loading="lazy" decoding="async" alt="Ticket de Mercadona leído por la IA de Balance, con un total de 23,45 euros listo para guardar.">
+        <figcaption>Un ticket de Mercadona leído en segundos: 23,45&nbsp;€.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec chat" aria-labelledby="chat-h">
+    <div class="wrap grid">
+      <h2 class="d chat__q" id="chat-h" data-cuadra="1">¿Cuánto gasté este mes?</h2>
+      <hr class="fiel">
+      <div class="chat__a" data-cuadra="-1">
+        <p class="lead">Pregúntaselo a Balance. Las preguntas sugeridas se responden al momento con tus números, sin pasar por la IA.</p>
+        <p class="muted">Para todo lo demás, el asistente solo mira tus datos de Balance y te da ideas para ahorrar. Si propone apuntar un gasto o crear una meta, espera a que digas que sí.</p>
+      </div>
+      <figure class="shot chat__shot" data-drift="-1">
+        <span class="disc disc--t" data-disc="-1" aria-hidden="true"><span class="disc__in"><!--COIN-T--></span></span>
+        <img src="screens/chat.webp" width="900" height="1957" loading="lazy" decoding="async" alt="Chat de Balance: Lucía pregunta cuánto gastó este mes y el asistente responde que la mayor parte se fue en la hipoteca y la luz.">
+        <figcaption>El chat, respondiendo con las cuentas de Lucía.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec field" aria-labelledby="priv-h">
+    <div class="wrap grid">
+      <h2 class="d priv__h" id="priv-h">Tus cifras, cifradas.</h2>
+      <ul class="priv__list">
+        <li><strong>Todo lo que apuntas se guarda cifrado.</strong><span>Solo tu nombre, tu usuario y tu correo van sin cifrar.</span></li>
+        <li><strong>La clave nunca sale del servidor.</strong><span>Ni tu móvil ni tu navegador la ven. Solo se usa en el momento de responderte.</span></li>
+        <li><strong>Balance no se conecta a tu banco.</strong><span>Lo que entra lo decides tú: a mano, con el Atajo o con una foto.</span></li>
+        <li><strong>Código y Face ID en tu dispositivo.</strong><span>Un código de 4 cifras opcional, y Face ID si lo activas.</span></li>
+      </ul>
+      <p class="priv__more"><a class="link" href="privacidad.html">Cómo guardamos tus datos</a></p>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="end-h">
+    <div class="wrap">
+      <div class="end__coin">
+        <h2 class="coin coin--whole" id="end-h" data-coin="end">
+          <span class="half half--t" data-half="t"><!--COIN-T--><span class="t">Ahora sí</span></span>
+          <span class="sr"> </span>
+          <span class="half half--b" data-half="b"><!--COIN-B--><span class="t">cuadra.</span></span>
+        </h2>
+      </div>
+      <div class="end__row">
+        <p class="lead">Ábrela en el navegador del móvil o del ordenador. Si la añades a la pantalla de inicio, se abre como una app más.</p>
+        <a class="btn" href="/app/">Abrir Balance <svg class="arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+<!--FOOT-->
+</body>
+</html>
