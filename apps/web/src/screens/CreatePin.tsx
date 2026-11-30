@@ -4,6 +4,7 @@ import { Icon } from "../components/Icon";
 import { PinBoxes } from "../components/PinBoxes";
 import { useAuth } from "../state/AuthContext";
 import { useLock } from "../state/LockContext";
+import { biometricLabel, biometricsAvailable, enableFaceId } from "../state/biometrics";
 import { isValidPin, setPin } from "../state/pin";
 
 export default function CreatePin() {
@@ -13,6 +14,7 @@ export default function CreatePin() {
   const [pin, setPinText] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
+  const [offerFace, setOfferFace] = useState(false);
   const mismatch = confirm.length === 4 && pin !== confirm;
 
   async function save() {
@@ -20,7 +22,60 @@ export default function CreatePin() {
     setBusy(true);
     await setPin(pin);
     unlock();
-    navigate("/", { replace: true });
+    // Como en iOS: si el dispositivo tiene Face ID, se ofrece justo después de crear el código.
+    if (await biometricsAvailable()) setOfferFace(true);
+    else void navigate("/", { replace: true });
+  }
+
+  async function activateFace() {
+    setBusy(true);
+    await enableFaceId(session?.user.email ?? "");
+    void navigate("/", { replace: true });
+  }
+
+  if (offerFace) {
+    const bio = biometricLabel();
+    return (
+      <main className="b-screen" style={{ gap: 20 }}>
+        <div className="stack" style={{ gap: 12, paddingTop: 24 }}>
+          <span
+            className="b-avatar"
+            style={{
+              width: 72,
+              height: 72,
+              borderRadius: 24,
+              background: "var(--accent)",
+              color: "var(--on-accent)",
+            }}
+          >
+            <Icon name="faceid" size={34} />
+          </span>
+          <h1 className="b-h1">Entra con {bio}</h1>
+          <p className="b-lead">
+            Desbloquea Balance con {bio === "Face ID" ? "tu cara" : bio} en lugar de escribir el código. El
+            código sigue funcionando si {bio} falla.
+          </p>
+        </div>
+        <div className="b-spacer" />
+        <div className="b-actions">
+          <button
+            type="button"
+            className="b-btn b-btn--primary b-btn--block"
+            disabled={busy}
+            onClick={() => void activateFace()}
+          >
+            Activar {bio}
+          </button>
+          <button
+            type="button"
+            className="b-btn b-btn--link"
+            onClick={() => void navigate("/", { replace: true })}
+          >
+            Ahora no
+          </button>
+        </div>
+      </main>
+    );
   }
 
   return (

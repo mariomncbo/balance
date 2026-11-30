@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { LogoSymbol } from "../components/Logo";
 import { PinPad } from "../components/PinPad";
 import { useAuth } from "../state/AuthContext";
 import { useLock } from "../state/LockContext";
+import { biometricLabel, faceIdEnabled, verifyFaceId } from "../state/biometrics";
 import { hasPin, verifyPin } from "../state/pin";
 
 function minutesLeft(until: number): number {
@@ -20,6 +21,22 @@ export default function Unlock() {
   const [lockedUntil, setLockedUntil] = useState<number | null>(null);
   const from = (location.state as { from?: string } | null)?.from ?? "/";
   const name = (session?.user.user_metadata as { name?: string } | undefined)?.name;
+  const [faceOn] = useState(faceIdEnabled);
+  const triedFace = useRef(false);
+
+  const tryFaceId = useCallback(async () => {
+    if (await verifyFaceId()) {
+      unlock();
+      void navigate(from, { replace: true });
+    }
+  }, [unlock, navigate, from]);
+
+  // Como en iOS: al abrir se pide Face ID una vez; si falla o se cancela, queda el código y el botón del teclado.
+  useEffect(() => {
+    if (!faceOn || triedFace.current || !locked) return;
+    triedFace.current = true;
+    void tryFaceId();
+  }, [faceOn, locked, tryFaceId]);
 
   useEffect(() => {
     if (pin.length !== 4) return;
@@ -98,6 +115,8 @@ export default function Unlock() {
       </div>
       <PinPad
         disabled={lockedUntil !== null}
+        onBiometric={faceOn ? () => void tryFaceId() : undefined}
+        biometricLabel={biometricLabel()}
         onDigit={(d) => {
           setMsg(null);
           setPin((p) => (p.length < 4 ? p + d : p));

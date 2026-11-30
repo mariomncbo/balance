@@ -2,6 +2,8 @@
 // Se guarda un hash PBKDF2 con sal; tras 5 fallos se bloquea 5 minutos.
 
 const KEY = "balance.pin";
+/** Credencial de Face ID (WebAuthn) de este dispositivo; se borra junto con el PIN. */
+export const FACEID_KEY = "balance.faceid";
 const FAILS = "balance.pin.fails";
 const ITERATIONS = 210_000;
 const MAX_FAILS = 5;
@@ -63,6 +65,7 @@ export function clearPin(): void {
   try {
     localStorage.removeItem(KEY);
     localStorage.removeItem(FAILS);
+    localStorage.removeItem(FACEID_KEY);
   } catch {
     /* nada */
   }

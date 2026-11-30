@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Header } from "../components/Header";
 import { Icon, type IconName } from "../components/Icon";
@@ -6,6 +6,13 @@ import { clearProfileCache, useProfile } from "../lib/useProfile";
 import { useAuth } from "../state/AuthContext";
 import { useSheet } from "../state/SheetContext";
 import { useLock } from "../state/LockContext";
+import {
+  biometricLabel,
+  biometricsAvailable,
+  disableFaceId,
+  enableFaceId,
+  faceIdEnabled,
+} from "../state/biometrics";
 import { clearPin, hasPin } from "../state/pin";
 import { useTheme } from "../state/ThemeContext";
 import type { ThemeChoice } from "../state/theme";
@@ -24,6 +31,33 @@ export default function Settings() {
   const { lock } = useLock();
   const { open } = useSheet();
   const [pinOn, setPinOn] = useState(hasPin());
+  const [faceOn, setFaceOn] = useState(faceIdEnabled);
+  const [bioOk, setBioOk] = useState<boolean | null>(null);
+  const [faceBusy, setFaceBusy] = useState(false);
+  const bioName = bioOk ? biometricLabel() : "Face ID";
+
+  useEffect(() => {
+    let alive = true;
+    void biometricsAvailable().then((v) => {
+      if (alive) setBioOk(v);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function toggleFaceId() {
+    if (faceBusy) return;
+    if (faceOn) {
+      disableFaceId();
+      setFaceOn(false);
+      return;
+    }
+    setFaceBusy(true);
+    const ok = await enableFaceId(profile?.username ?? profile?.email ?? "");
+    setFaceBusy(false);
+    setFaceOn(ok);
+  }
 
   async function logout() {
     clearProfileCache();
@@ -155,6 +189,7 @@ export default function Settings() {
                     onClick={() => {
                       clearPin();
                       setPinOn(false);
+                      setFaceOn(false);
                     }}
                   >
                     Quitar
@@ -168,11 +203,36 @@ export default function Settings() {
               <Icon name="faceid" size={18} />
             </span>
             <span className="b-title" style={{ marginTop: 4 }}>
-              Face ID
+              {bioName}
             </span>
-            <span className="footnote" style={{ color: "var(--text-secondary)" }}>
-              Solo en la app del iPhone
-            </span>
+            {pinOn && bioOk ? (
+              <>
+                <button
+                  type="button"
+                  className="b-switch"
+                  role="switch"
+                  aria-checked={faceOn}
+                  aria-label={bioName}
+                  disabled={faceBusy}
+                  onClick={() => void toggleFaceId()}
+                  style={{ marginTop: 2 }}
+                >
+                  <span className="b-switch__knob" />
+                </button>
+                <span
+                  className="footnote"
+                  style={{ color: faceOn ? "var(--income)" : "var(--text-secondary)", fontWeight: 700 }}
+                >
+                  {faceOn ? "Activado" : "Desactivado"}
+                </span>
+              </>
+            ) : (
+              bioOk !== null && (
+                <span className="footnote" style={{ color: "var(--text-secondary)" }}>
+                  {bioOk ? "Primero activa el código" : "No disponible en este dispositivo"}
+                </span>
+              )
+            )}
           </div>
         </div>
 

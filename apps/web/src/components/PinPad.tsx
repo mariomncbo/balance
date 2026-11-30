@@ -4,11 +4,12 @@ interface Props {
   onDigit: (d: string) => void;
   onDelete: () => void;
   onBiometric?: () => void;
+  biometricLabel?: string;
   disabled?: boolean;
 }
 
 /** Teclado numérico redondo de la pantalla de desbloqueo. */
-export function PinPad({ onDigit, onDelete, onBiometric, disabled }: Props) {
+export function PinPad({ onDigit, onDelete, onBiometric, biometricLabel = "Face ID", disabled }: Props) {
   const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
   return (
     <div
@@ -37,7 +38,7 @@ export function PinPad({ onDigit, onDelete, onBiometric, disabled }: Props) {
           className="b-key b-key--ghost"
           style={{ color: "var(--accent-text)" }}
           onClick={onBiometric}
-          aria-label="Usar Face ID"
+          aria-label={`Usar ${biometricLabel}`}
         >
           <Icon name="faceid" size={32} />
         </button>
