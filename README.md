@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://balance-app.netlify.app">
+  <a href="https://holabalance.netlify.app">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="design/logo/svg/balance-logo-horizontal-oscuro.svg">
       <img src="design/logo/svg/balance-logo-horizontal.svg" alt="Balance" width="320">
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://balance-app.netlify.app"><strong>web</strong></a>
+  <a href="https://holabalance.netlify.app"><strong>web</strong></a>
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@ Sin conexión con tu banco: lo que entra lo decides tú.
 
 ## Plataformas
 
-- **App web**, instalable como PWA: [balance-app.netlify.app/app](https://balance-app.netlify.app/app/).
+- **App web**, instalable como PWA: [holabalance.netlify.app/app](https://holabalance.netlify.app/app/).
 - **App iOS** nativa en SwiftUI.
 
 Las dos son idénticas en funcionalidad y diseño, en modo claro y oscuro.

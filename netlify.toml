@@ -1,4 +1,4 @@
-# Sitio único balance-app.netlify.app: la landing en / y la app web (PWA) en /app/.
+# Sitio único holabalance.netlify.app: la landing en / y la app web (PWA) en /app/.
 # En Netlify hay que definir VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY (la clave publicable, nunca la maestra).
 
 [build]
