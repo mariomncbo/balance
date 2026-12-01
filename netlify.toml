@@ -1,0 +1,21 @@
+# Sitio único balance-app.netlify.app: la landing en / y la app web (PWA) en /app/.
+# En Netlify hay que definir VITE_SUPABASE_URL y VITE_SUPABASE_PUBLISHABLE_KEY (la clave publicable, nunca la maestra).
+
+[build]
+  command = "npm ci --prefix apps/web && npm run build --prefix apps/web && node apps/landing/build.mjs && cp -R apps/web/dist apps/landing/dist/app"
+  publish = "apps/landing/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# /app sin barra final → /app/
+[[redirects]]
+  from = "/app"
+  to = "/app/"
+  status = 301
+
+# La app web es una SPA: cualquier ruta bajo /app/ que no sea un fichero sirve su index.html.
+[[redirects]]
+  from = "/app/*"
+  to = "/app/index.html"
+  status = 200
