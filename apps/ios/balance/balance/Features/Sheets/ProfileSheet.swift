@@ -17,7 +17,7 @@ struct ProfileSheet: View {
     var body: some View {
         BSheet(title: "Editar perfil") {
             BField(label: "Nombre", text: $name, placeholder: "Mario", error: errors["name"], content: .givenName)
-            BField(label: "Nombre de usuario", text: $username, placeholder: "mario", error: errors["username"], help: "De 3 a 30 caracteres: letras minúsculas, números, puntos o guiones bajos. Es con lo que entras.", content: .username, capitalization: .never, noAutocorrect: true)
+            BField(label: "Nombre de usuario", text: $username, placeholder: "mario", error: errors["username"], help: "De 3 a 30 caracteres: letras minúsculas, números, puntos o guiones bajos. Entras con él o con tu correo.", content: .username, capitalization: .never, noAutocorrect: true)
             if let email = app.profile?.email {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Correo").bEyebrow().padding(.leading, 4)

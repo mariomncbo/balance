@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { Field } from "../components/Field";
 import { LogoHorizontal, LogoSymbol } from "../components/Logo";
 import { authFn, ApiError } from "../lib/api";
+import { confirmUrl } from "../lib/authLinks";
 import { setPendingEmail } from "../lib/pending";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../state/AuthContext";
@@ -23,7 +24,7 @@ export default function Login() {
 
   async function submit(ev: FormEvent) {
     ev.preventDefault();
-    if (!username.trim() || !password) return setError("Escribe tu usuario y tu contraseña");
+    if (!username.trim() || !password) return setError("Escribe tu usuario o correo y tu contraseña");
     setBusy(true);
     setError(null);
     try {
@@ -33,7 +34,11 @@ export default function Login() {
       navigate("/", { replace: true });
     } catch (e) {
       if (e instanceof ApiError && e.code === "email_not_confirmed" && typeof e.extra?.email === "string") {
-        await supabase.auth.resend({ type: "signup", email: e.extra.email });
+        await supabase.auth.resend({
+          type: "signup",
+          email: e.extra.email,
+          options: { emailRedirectTo: confirmUrl() },
+        });
         setPendingEmail(e.extra.email);
         return navigate("/verificar", { state: { email: e.extra.email } });
       }
@@ -66,8 +71,9 @@ export default function Login() {
       </div>
       <form className="b-tile stack" onSubmit={submit} noValidate>
         <Field
-          label="Nombre de usuario"
+          label="Usuario o correo"
           autoComplete="username"
+          inputMode="email"
           autoCapitalize="none"
           spellCheck={false}
           value={username}

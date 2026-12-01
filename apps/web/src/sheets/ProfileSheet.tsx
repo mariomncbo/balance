@@ -55,7 +55,7 @@ export default function ProfileSheet() {
           autoCorrect="off"
           spellCheck={false}
           error={errors.username}
-          help="De 3 a 30 caracteres: letras minúsculas, números, puntos o guiones bajos. Es con lo que entras."
+          help="De 3 a 30 caracteres: letras minúsculas, números, puntos o guiones bajos. Entras con él o con tu correo."
           onChange={(e) => setUsername(e.target.value.toLowerCase())}
         />
         {profile?.email && (

@@ -21,7 +21,7 @@ struct LoginView: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: Radius.lg, style: .continuous))
             BTile(spacing: 12) {
-                BField(label: "Nombre de usuario", text: $username, content: .username, capitalization: .never, noAutocorrect: true)
+                BField(label: "Usuario o correo", text: $username, keyboard: .emailAddress, content: .username, capitalization: .never, noAutocorrect: true)
                 BField(label: "Contraseña", text: $password, error: error, secure: true, content: .password)
                 Button("¿Olvidaste tu contraseña?") { nav.push(.recover) }.buttonStyle(.bLink).frame(maxWidth: .infinity, alignment: .trailing)
                 Button(busy ? "Entrando…" : "Iniciar sesión") { Task { await submit() } }.buttonStyle(.bPrimary).disabled(busy)
@@ -35,7 +35,7 @@ struct LoginView: View {
     }
 
     private func submit() async {
-        guard !username.trimmingCharacters(in: .whitespaces).isEmpty, !password.isEmpty else { error = "Escribe tu usuario y tu contraseña"; return }
+        guard !username.trimmingCharacters(in: .whitespaces).isEmpty, !password.isEmpty else { error = "Escribe tu usuario o correo y tu contraseña"; return }
         busy = true
         error = nil
         defer { busy = false }

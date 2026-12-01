@@ -3,12 +3,14 @@
 //
 // POST { action: "username.check", params: { username } } → { available }
 // POST { action: "login", params: { username, password } } → sesión de Supabase
+//   `username` admite el nombre de usuario o el correo de la cuenta.
 //
 // El correo del usuario nunca sale del servidor salvo que la contraseña sea correcta.
 import { withSupabase } from "npm:@supabase/server@1.9.2";
 
 const USERNAME = /^[a-z0-9._]{3,30}$/;
-const GENERIC = "Usuario o contraseña incorrectos";
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GENERIC = "Usuario, correo o contraseña incorrectos";
 
 function json(body: unknown, status = 200) {
   return Response.json(body, { status });
@@ -31,24 +33,34 @@ export default {
       }
 
       if (body?.action === "login") {
-        const username = typeof p.username === "string" ? p.username.trim().toLowerCase() : "";
+        const identifier = typeof p.username === "string" ? p.username.trim().toLowerCase() : "";
         const password = typeof p.password === "string" ? p.password : "";
-        if (!USERNAME.test(username) || password.length < 1 || password.length > 200) return json({ error: GENERIC }, 401);
+        const byEmail = identifier.includes("@");
+        const validId = byEmail ? identifier.length <= 254 && EMAIL.test(identifier) : USERNAME.test(identifier);
+        if (!validId || password.length < 1 || password.length > 200) return json({ error: GENERIC }, 401);
 
-        const { data: attempt } = await db.from("login_attempts").select("locked_until").eq("username", username).maybeSingle();
+        const { data: profile, error: profileError } = await db
+          .from("profiles")
+          .select("username, email")
+          .eq(byEmail ? "email" : "username", identifier)
+          .maybeSingle();
+        if (profileError) throw profileError;
+
+        // El límite de intentos va por cuenta (su nombre de usuario), entre por correo o por nombre.
+        // Si la cuenta no existe, se cuenta sobre lo escrito, para no revelar si existe.
+        const key = profile?.username ?? identifier;
+        const { data: attempt } = await db.from("login_attempts").select("locked_until").eq("username", key).maybeSingle();
         if (attempt?.locked_until && new Date(attempt.locked_until) > new Date()) {
           return json({ error: "Demasiados intentos. Vuelve a probar en unos minutos." }, 429);
         }
 
         const fail = async () => {
-          const { data: lockedUntil } = await db.rpc("register_login_failure", { p_username: username });
+          const { data: lockedUntil } = await db.rpc("register_login_failure", { p_username: key });
           return lockedUntil
             ? json({ error: "Demasiados intentos. Vuelve a probar en 15 minutos." }, 429)
             : json({ error: GENERIC }, 401);
         };
 
-        const { data: profile, error: profileError } = await db.from("profiles").select("email").eq("username", username).maybeSingle();
-        if (profileError) throw profileError;
         if (!profile) return await fail();
 
         const { data, error } = await ctx.supabase.auth.signInWithPassword({ email: profile.email, password });
@@ -60,7 +72,7 @@ export default {
           return await fail();
         }
 
-        await db.from("login_attempts").delete().eq("username", username);
+        await db.from("login_attempts").delete().eq("username", key);
         const s = data.session!;
         return json({
           session: { access_token: s.access_token, refresh_token: s.refresh_token, expires_in: s.expires_in, expires_at: s.expires_at, token_type: s.token_type },
