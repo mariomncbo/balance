@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://balance-app.netlify.app"><strong>balance-app.netlify.app</strong></a>
+  <a href="https://balance-app.netlify.app"><strong>web</strong></a>
 </p>
 
 <p align="center">
@@ -25,8 +25,6 @@
   <img src="apps/landing/public/screens/scanned.webp" alt="Ticket de Mercadona leído por la IA, listo para guardar" width="19%">
   <img src="apps/landing/public/screens/chat.webp" alt="Chat: el asistente responde cuánto se gastó este mes" width="19%">
 </p>
-
-<p align="center"><sub>Capturas con datos de ejemplo de Lucía, una usuaria ficticia.</sub></p>
 
 ## Qué hace
 
