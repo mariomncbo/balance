@@ -9,7 +9,7 @@ Elegida el 2026-12-01 entre tres propuestas (opción C). HTML, CSS y JS sin fram
 - Idioma: español. Moneda: EUR.
 - Activos: logo (moneda en dos mitades, azul marino arriba y verde abajo, desplazadas), capturas reales de la app con la usuaria ficticia Lucía.
 - La app web vive en `/app/` del mismo dominio: todos los «Abrir Balance» apuntan ahí.
-- Supuesto (placeholder): dominio de producción `https://getbalance.netlify.app/` en canonical, OG y sitemap; cambiarlo en `src/partials/head.html`, `public/robots.txt` y `public/sitemap.xml` cuando haya dominio.
+- Dominio de producción: `https://balance-app.netlify.app/` (canonical, OG y sitemap). Si cambia, editar `src/partials/head.html`, `public/robots.txt` y `public/sitemap.xml`.
 
 ## Conceptos
 | | Idea | Ancla | Firma | O/F/Fe/P |
